@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân công theo vai trò</title>
+<link rel="stylesheet" href="lib/fonts/fonts.css">
+<style>
+:root{--bg:#F5F1E8;--card:#FFFDF8;--ink:#1B1A17;--mute:#6B665C;--line:#D9D2C3;--ok:#0E7C5A;--okS:#D3E3DB;--risk:#C2522B;
+  --serif:'Lora',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding:32px 16px 60px}
+main{max-width:1180px;margin:0 auto}
+.k{font:600 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font:700 34px/1.2 var(--serif);margin:8px 0 6px;text-wrap:balance}
+.sub{color:var(--mute);max-width:820px}
+.kpi{display:flex;gap:36px;flex-wrap:wrap;margin:22px 0 26px}
+.kpi b{display:block;font:700 30px/1 var(--serif);font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.wrap>*{min-width:0}
+.scroll{overflow-x:auto}
+table.m{border-collapse:separate;border-spacing:3px;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+.m th{font:600 13px var(--sans);color:var(--mute);text-align:center;padding:4px}
+.m th.r{text-align:left}
+.m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:4px;text-align:center;padding:10px 4px;font:700 17px var(--sans);outline-offset:2px}
+.m button:focus-visible{outline:2px solid var(--ink)}
+.m button.sel{box-shadow:0 0 0 3px var(--ink) inset}
+.m button.z{color:#B9B2A3;font-weight:500}
+.m .role{text-align:left;padding:8px 10px;background:transparent;font-weight:600;font-size:15px;line-height:1.3}
+.m .role small{display:block;font-weight:400;color:var(--mute);font-size:13.5px}
+.m .role:hover,.m .colh:hover{background:#EAE4D6}
+.m .colh{font:600 14px var(--sans);color:var(--ink);padding:6px 2px}
+.m .tot{background:transparent;color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.legend{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
+.legend .ramp{width:160px;height:10px;border-radius:2px;background:linear-gradient(90deg,#EAF2EE,#0E7C5A)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.panel h2{font:700 21px/1.3 var(--serif)}
+.panel .meta{color:var(--mute);font-size:14.5px;margin:4px 0 12px}
+.grp{font:700 12.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}
+.task{display:grid;grid-template-columns:44px 1fr 64px;gap:8px;padding:8px 0;border-bottom:1px solid #EEE9DE;font-size:15px}
+.task .id{color:var(--mute);font-variant-numeric:tabular-nums}
+.task .h{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.task .co{font-size:13.5px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:22px;max-width:900px}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Dự án QLKTX · Nhóm 4 · file 03, sheet BUDGET</div>
+  <h1>Ai làm việc gì, bao nhiêu giờ, ở Sprint nào</h1>
+  <p class="sub">Mỗi ô là số giờ công một vai trò bỏ vào một Sprint. Bấm ô để xem danh sách việc; bấm tên vai trò để xem cả dự án của người đó; bấm tên Sprint để xem cả nhóm trong Sprint đó.</p>
+  <div class="kpi" id="kpi"></div>
+  <div class="wrap">
+    <div>
+      <div class="scroll"><table class="m" id="mx" aria-label="Giờ công theo vai trò và Sprint"></table></div>
+      <div class="legend"><span>ít giờ</span><span class="ramp"></span><span>nhiều giờ</span><span style="margin-left:12px">Số trong ô là tổng 2 tuần; tuần cao nhất vẫn ≤ 40 giờ (xem slide 8)</span></div>
+    </div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+  <p class="note">Giờ công của một việc = số ngày × số người × 8. Mỗi người trong cột "Nhân sự" được tính đủ số ngày của việc đó. Mốc bàn giao tính 0 giờ nên không có trong danh sách. Tổng 1.208 giờ khớp dòng TỔNG của sheet BUDGET.</p>
+</main>
+<script id="data" type="application/json">{"goi": {"1": "SPRINT 1: Khởi tạo, Nền tảng & Phân quyền RBAC (Tuần 1–2)", "2": "SPRINT 2: Quản lý Khu nhà & Phòng ở (Tuần 3–4)", "3": "SPRINT 3: Đăng ký nội trú & Xét duyệt xếp phòng (Tuần 5–6)", "4": "SPRINT 4: Hợp đồng nội trú & Hồ sơ sinh viên (Tuần 7–8)", "5": "SPRINT 5: Điện nước, Hóa đơn & Thanh toán VietQR (Tuần 9–10)", "6": "SPRINT 6: CSVC, Kỷ luật, Báo cáo, UAT & Bàn giao (Tuần 11–12)"}, "viec": [{"id": "1.1", "sp": 1, "ten": "Khởi động dự án & Chốt Product Backlog từ SRS v1.1", "ai": ["PO"], "ngay": 0, "gio": 0}, {"id": "1.2", "sp": 1, "ten": "Họp Sprint 1 Planning & Thống nhất kiến trúc RESTful API / OpenAPI", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "1.3", "sp": 1, "ten": "Thiết kế CSDL quan hệ chuẩn 3NF (12 nhóm bảng) & SQL Script", "ai": ["BE"], "ngay": 3, "gio": 24}, {"id": "1.4", "sp": 1, "ten": "Thiết lập GitHub Repo, môi trường Server, sao lưu & khung API", "ai": ["SM"], "ngay": 2, "gio": 16}, {"id": "1.5", "sp": 1, "ten": "Thiết kế Design System trên Figma & khung Layout Web chuẩn WCAG", "ai": ["FE"], "ngay": 2, "gio": 16}, {"id": "1.6", "sp": 1, "ten": "Lập Kế hoạch kiểm thử & Test Case truy vết FR-01, FR-02", "ai": ["QA"], "ngay": 2, "gio": 16}, {"id": "1.7", "sp": 1, "ten": "Xây dựng API Xác thực JWT/bcrypt, Phân quyền RBAC, Cấu hình & Audit Log", "ai": ["SM", "BE"], "ngay": 3, "gio": 48}, {"id": "1.8", "sp": 1, "ten": "Lập trình UI Đăng nhập, Quản lý tài khoản, Sao lưu & Nhật ký", "ai": ["FE"], "ngay": 3, "gio": 24}, {"id": "1.9", "sp": 1, "ten": "Tích hợp & Kiểm thử Xác thực, Phân quyền RBAC & Audit Log (BR-04)", "ai": ["QA", "BE"], "ngay": 2, "gio": 32}, {"id": "1.10", "sp": 1, "ten": "Họp Sprint 1 Review (Demo Increment 1) & Retrospective", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "1.11", "sp": 1, "ten": "Hoàn thành Gói bàn giao Sprint 1 (Nền tảng & RBAC)", "ai": [], "ngay": 0, "gio": 0}, {"id": "2.1", "sp": 2, "ten": "Họp Sprint 2 Planning & Phân tích nghiệp vụ QLKTX_03", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "2.2", "sp": 2, "ten": "Xây dựng API Quản lý Khu nhà, Tầng, Loại phòng & Đơn giá hiệu lực", "ai": ["BE"], "ngay": 3, "gio": 24}, {"id": "2.3", "sp": 2, "ten": "Xây dựng API Chỗ khả dụng, Bảo trì phòng & Ràng buộc (BR-01, 02, 09)", "ai": ["SM", "BE"], "ngay": 3, "gio": 48}, {"id": "2.4", "sp": 2, "ten": "Thiết kế Figma & Lập trình UI Khu nhà, Tầng, Loại phòng & Sơ đồ phòng", "ai": ["FE"], "ngay": 5, "gio": 40}, {"id": "2.5", "sp": 2, "ten": "Thiết kế Test Case truy vết FR-03 & Dữ liệu mẫu Khu nhà / Phòng ở", "ai": ["QA"], "ngay": 2, "gio": 16}, {"id": "2.6", "sp": 2, "ten": "Tích hợp & Kiểm thử phân hệ Khu nhà, Phòng ở (BR-01, 02, 09)", "ai": ["QA", "FE"], "ngay": 2, "gio": 32}, {"id": "2.7", "sp": 2, "ten": "Họp Sprint 2 Review (Demo Increment 2) & Retrospective", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "2.8", "sp": 2, "ten": "Hoàn thành Gói bàn giao Sprint 2 (Khu nhà & Phòng ở)", "ai": [], "ngay": 0, "gio": 0}, {"id": "3.1", "sp": 3, "ten": "Họp Sprint 3 Planning & Chốt quy tắc đợt đăng ký, ưu tiên (BR-03, 09–11)", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "3.2", "sp": 3, "ten": "Xây dựng API Cấu hình đợt, Đăng ký đa nguyện vọng & Bổ sung minh chứng", "ai": ["SM"], "ngay": 3, "gio": 24}, {"id": "3.3", "sp": 3, "ten": "Xây dựng API Xếp phòng tự động hàng loạt/thủ công, Giữ chỗ & Danh sách chờ", "ai": ["BE"], "ngay": 3, "gio": 24}, {"id": "3.4", "sp": 3, "ten": "Lập trình UI Cổng SV đăng ký đa nguyện vọng, Bổ sung & Hủy đơn", "ai": ["FE"], "ngay": 3, "gio": 24}, {"id": "3.5", "sp": 3, "ten": "Lập trình UI Cấu hình đợt, Xét duyệt xếp phòng hàng loạt & Danh sách chờ", "ai": ["FE"], "ngay": 2, "gio": 16}, {"id": "3.6", "sp": 3, "ten": "Thiết kế Test Case FR-04, FR-05 & Kịch bản chịu tải 2.000 người dùng", "ai": ["QA"], "ngay": 3, "gio": 24}, {"id": "3.7", "sp": 3, "ten": "Tích hợp & Kiểm thử Đăng ký – Xếp phòng, Đồng thời & Hiệu năng", "ai": ["QA", "BE"], "ngay": 2, "gio": 32}, {"id": "3.8", "sp": 3, "ten": "Họp Sprint 3 Review (Demo Increment 3) & Retrospective", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "3.9", "sp": 3, "ten": "Hoàn thành Gói bàn giao Sprint 3 (Đăng ký & Xếp phòng)", "ai": [], "ngay": 0, "gio": 0}, {"id": "4.1", "sp": 4, "ten": "Họp Sprint 4 Planning & Chuẩn hóa quy trình Nhận phòng / Hợp đồng", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "4.2", "sp": 4, "ten": "Xây dựng API Nhận phòng, Kích hoạt, Gia hạn chỉ tiêu, Chuyển/Trả & Thanh lý", "ai": ["BE"], "ngay": 4, "gio": 32}, {"id": "4.3", "sp": 4, "ten": "Xây dựng API Hồ sơ SV, Xuất tạm trú & Công cụ Import chuyển đổi dữ liệu", "ai": ["SM"], "ngay": 2, "gio": 16}, {"id": "4.4", "sp": 4, "ten": "Lập trình UI Nhận phòng, Gia hạn, Chuyển/Trả phòng & In PDF Hợp đồng", "ai": ["FE"], "ngay": 3, "gio": 24}, {"id": "4.5", "sp": 4, "ten": "Lập trình UI Tra cứu lịch sử lưu trú, Cập nhật Hồ sơ SV & Tạm trú", "ai": ["FE"], "ngay": 2, "gio": 16}, {"id": "4.6", "sp": 4, "ten": "Thiết kế Test Case truy vết FR-06, FR-07 & Biên bản bàn giao phòng", "ai": ["QA"], "ngay": 2, "gio": 16}, {"id": "4.7", "sp": 4, "ten": "Tích hợp & Kiểm thử phân hệ Hợp đồng, Lưu trú thực tế & Hồ sơ SV", "ai": ["QA", "FE"], "ngay": 2, "gio": 32}, {"id": "4.8", "sp": 4, "ten": "Họp Sprint 4 Review (Demo Increment 4) & Retrospective", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "4.9", "sp": 4, "ten": "Hoàn thành Gói bàn giao Sprint 4 (Hợp đồng & Hồ sơ SV)", "ai": [], "ngay": 0, "gio": 0}, {"id": "5.1", "sp": 5, "ten": "Họp Sprint 5 Planning & Thống nhất phân bổ phí theo ngày ở (BR-05, 15, 16)", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "5.2", "sp": 5, "ten": "Xây dựng API Bảng giá, Thay đồng hồ, Phân bổ điện nước ngày ở & Hóa đơn", "ai": ["BE"], "ngay": 3, "gio": 24}, {"id": "5.3", "sp": 5, "ten": "Tích hợp API VietQR Webhook, Thu một phần, Đối soát sao kê & Hoàn tiền", "ai": ["SM", "BE"], "ngay": 3, "gio": 48}, {"id": "5.4", "sp": 5, "ten": "Lập trình UI Bảng giá, Chốt điện nước, Điều chỉnh hóa đơn & Công nợ", "ai": ["FE"], "ngay": 3, "gio": 24}, {"id": "5.5", "sp": 5, "ten": "Lập trình UI Thanh toán VietQR, Thu tiền mặt, Đối soát & Biên lai PDF", "ai": ["FE"], "ngay": 2, "gio": 16}, {"id": "5.6", "sp": 5, "ten": "Thiết kế Test Case FR-08, FR-09, Giao dịch nguyên tử & Phục hồi sao lưu", "ai": ["QA"], "ngay": 3, "gio": 24}, {"id": "5.7", "sp": 5, "ten": "Kiểm thử tích hợp chia phí ngày ở, chống Webhook lặp, đối soát & hoàn tiền", "ai": ["QA", "SM"], "ngay": 2, "gio": 32}, {"id": "5.8", "sp": 5, "ten": "Họp Sprint 5 Review (Demo Increment 5) & Retrospective", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "5.9", "sp": 5, "ten": "Hoàn thành Gói bàn giao Sprint 5 (Điện nước & VietQR)", "ai": [], "ngay": 0, "gio": 0}, {"id": "6.1", "sp": 6, "ten": "Họp Sprint 6 Planning & Kế hoạch nghiệm thu theo ma trận SRS 6.3", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "6.2", "sp": 6, "ten": "Xây dựng API & UI Thiết bị, Phân công sửa chữa, Nghiệm thu & Bồi thường", "ai": ["SM", "FE"], "ngay": 3, "gio": 48}, {"id": "6.3", "sp": 6, "ten": "Xây dựng chức năng Vi phạm, Cảnh báo BQL, Khen thưởng & Thông báo", "ai": ["BE"], "ngay": 2, "gio": 16}, {"id": "6.4", "sp": 6, "ten": "Xây dựng API Dashboard KPI (lấp đầy, sử dụng chỗ, thực thu) & Xuất Excel/PDF", "ai": ["BE"], "ngay": 2, "gio": 16}, {"id": "6.5", "sp": 6, "ten": "Hoàn thiện UI Dashboard Báo cáo theo quyền & Ràng buộc thanh lý (BR-07)", "ai": ["FE"], "ngay": 1, "gio": 8}, {"id": "6.6", "sp": 6, "ten": "Biên soạn User Manual, Video hướng dẫn SV & Kịch bản UAT (FR-01–12)", "ai": ["PO", "QA"], "ngay": 3, "gio": 48}, {"id": "6.7", "sp": 6, "ten": "Kiểm thử hồi quy, Kiểm thử phục hồi CSDL & Kiểm thử chấp nhận (UAT)", "ai": ["QA", "BE", "FE"], "ngay": 2, "gio": 48}, {"id": "6.8", "sp": 6, "ten": "Chuyển đổi dữ liệu mẫu & Tổ chức 02 buổi đào tạo (BQL, Kế toán, Kỹ thuật)", "ai": ["PO", "SM", "QA"], "ngay": 2, "gio": 48}, {"id": "6.9", "sp": 6, "ten": "Họp Sprint 6 Review, Tổng kết dự án & Bàn giao hồ sơ nghiệm thu", "ai": ["PO", "SM"], "ngay": 1, "gio": 16}, {"id": "6.10", "sp": 6, "ten": "Nghiệm thu & Bàn giao chính thức Dự án QLKTX v1.1", "ai": [], "ngay": 0, "gio": 0}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const ROLES=[['PO','Product Owner','Võ Quốc Kha'],['SM','Scrum Master, kiêm backend','Huỳnh Đăng Khoa'],['BE','Backend, CSDL','Trần Ngọc Tú'],['FE','Frontend','Phan Sảo Dung'],['QA','Kiểm thử','Bùi Thị Diễm Kiều']];
+const SP=[1,2,3,4,5,6],T=D.viec.filter(t=>t.gio>0);
+const H=(r,s)=>T.filter(t=>t.ai.includes(r)&&(!s||t.sp===s)).reduce((a,t)=>a+t.ngay*8,0);
+const ST=s=>T.filter(t=>t.sp===s).reduce((a,t)=>a+t.gio,0);
+const fmt=n=>n.toLocaleString('vi-VN');
+const max=Math.max(...ROLES.flatMap(([r])=>SP.map(s=>H(r,s))));
+const lerp=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const col=h=>{const k=h/max,c=lerp([234,242,238],[14,124,90],Math.pow(k,.85));return {bg:`rgb(${c})`,fg:k>.5?'#fff':'#1B1A17'}};
+let sel={r:'SM',s:5};
+document.getElementById('kpi').innerHTML=`<div><b>${fmt(T.reduce((a,t)=>a+t.gio,0))}</b><span>giờ công</span></div><div><b>${T.length}</b><span>việc có giờ</span></div><div><b>5</b><span>người</span></div><div><b>6</b><span>Sprint, 2 tuần mỗi Sprint</span></div><div><b>40</b><span>giờ, trần mỗi người một tuần</span></div>`;
+function table(){const mx=document.getElementById('mx'),rmax=Math.max(...ROLES.map(([r])=>H(r)));
+  let h=`<thead><tr><th class="r">Vai trò</th>${SP.map(s=>`<th><button class="colh ${sel.r==null&&sel.s===s?'sel':''}" data-s="${s}" aria-label="Cả nhóm Sprint ${s}">S${s}<br><span style="font-weight:400;color:#6B665C">T${2*s-1}-${2*s}</span></button></th>`).join('')}<th>Cả dự án</th></tr></thead><tbody>`;
+  for(const [r,v,n] of ROLES){h+=`<tr><th class="r"><button class="role ${sel.r===r&&!sel.s?'sel':''}" data-r="${r}"><span>${r} · ${n}</span><small>${v}</small></button></th>`;
+    for(const s of SP){const x=H(r,s),c=col(x);h+=`<td><button class="${x?'':'z'} ${sel.r===r&&sel.s===s?'sel':''}" data-r="${r}" data-s="${s}" style="background:${x?c.bg:'transparent'};color:${x?c.fg:''}" aria-label="${r} Sprint ${s}: ${x} giờ">${x||'0'}</button></td>`}
+    const tt=H(r);h+=`<td><button class="tot ${sel.r===r&&!sel.s?'sel':''}" data-r="${r}">${tt} h<div class="bar"><i style="width:${tt/rmax*100}%"></i></div></button></td></tr>`}
+  h+=`<tr><th class="r" style="padding-left:10px">Cả nhóm</th>${SP.map(s=>`<td><button class="tot ${sel.r==null&&sel.s===s?'sel':''}" data-s="${s}">${ST(s)}</button></td>`).join('')}<td><button class="tot ${sel.r==null&&!sel.s?'sel':''}" data-all="1">${fmt(T.reduce((a,t)=>a+t.gio,0))}</button></td></tr></tbody>`;
+  mx.innerHTML=h;
+  mx.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel={r:b.dataset.r||null,s:b.dataset.s?+b.dataset.s:null};table();panel()})}
+function panel(){const p=document.getElementById('panel'),R=ROLES.find(x=>x[0]===sel.r);
+  const list=T.filter(t=>(!sel.r||t.ai.includes(sel.r))&&(!sel.s||t.sp===sel.s));
+  const hours=sel.r?list.reduce((a,t)=>a+t.ngay*8,0):list.reduce((a,t)=>a+t.gio,0);
+  const title=(R?`${R[0]} · ${R[2]}`:'Cả nhóm')+(sel.s?` · Sprint ${sel.s}`:' · cả dự án');
+  const share=sel.r&&!sel.s?` · trung bình ${(hours/12).toFixed(1).replace('.',',')} giờ một tuần`:sel.r&&sel.s?` · trung bình ${(hours/2).toFixed(0)} giờ một tuần`:'';
+  let h=`<h2>${title}</h2><div class="meta">${hours} giờ · ${list.length} việc${share}${R?' · '+R[1]:''}</div>`;
+  if(!list.length)h+=`<p>Không có việc trong Sprint này.</p>`;
+  for(const s of SP){const L=list.filter(t=>t.sp===s);if(!L.length)continue;
+    h+=`<div class="grp">${D.goi[s].replace(/^SPRINT \d+: /,'S'+s+' · ')}</div>`;
+    for(const t of L){const mine=sel.r?t.ngay*8:t.gio,co=t.ai.filter(x=>x!==sel.r);
+      h+=`<div class="task"><span class="id">${t.id}</span><div>${t.ten}<div class="co">${t.ngay} ngày${sel.r?(co.length?' · cùng làm: '+co.join(', '):' · làm một mình'):' · '+t.ai.join(', ')}</div></div><span class="h">${mine} h</span></div>`}}
+  p.innerHTML=h}
+table();panel();
+</script>
+</body>
+</html>
