@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thuyết trình QLKTX v7</title>
+<link rel="stylesheet" href="lib/fonts/fonts.css">
+<style>
+:root{--bg:#F5F1E8;--ink:#1B1A17;--mute:#6B665C;--line:#D9D2C3;--risk:#C2522B;--ok:#0E7C5A;--soft:#ECE6D8;--riskS:#EFD9CC;--okS:#D3E3DB;
+  --serif:'Lora',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E7E2D6;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--bg);transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;padding:60px 88px 56px;display:none}
+.slide.active{display:block}
+.k{font:600 15px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);display:flex;gap:18px;align-items:center}
+.k b{color:var(--ok);font-weight:700}.k i{font-style:normal;color:var(--risk)}
+h1{font:700 46px/1.16 var(--serif);letter-spacing:-.01em;margin:14px 0 0;max-width:1320px;text-wrap:balance}
+h1.big{font-size:64px;max-width:1200px}
+.sub{font-size:20px;color:var(--mute);margin-top:12px;max-width:1150px;line-height:1.5}
+.abs{position:absolute}
+svg text{font-family:var(--sans);fill:var(--ink);font-variant-numeric:tabular-nums}
+[data-s]{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+[data-s].on{opacity:1;transform:none}
+svg [data-s]{transform:none}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.6s ease-in-out}
+.on .draw,.draw.on{stroke-dashoffset:0}
+.grow{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.on .grow{transform:scaleY(1)}
+.m{fill:var(--mute)!important}.r{fill:var(--risk)!important}.g{fill:var(--ok)!important}
+.foot{position:absolute;left:88px;right:88px;bottom:40px;font-size:17px;color:var(--mute)}
+.src{font-size:15.5px;color:var(--mute)}
+.rule{border-top:2px solid var(--ink);padding-top:14px}
+table.t{border-collapse:collapse;width:100%;font-size:17px;font-variant-numeric:tabular-nums}
+.t th{font-weight:600;color:var(--mute);text-align:left;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:0 10px 10px 0;border-bottom:2px solid var(--ink)}
+.t td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+.tag{display:inline-block;font:700 15px var(--sans);padding:3px 8px;border:1.5px solid currentColor}
+.tag.ok{color:var(--ok)}.tag.risk{color:var(--risk)}
+.card{border-top:3px solid var(--ink);padding-top:16px}
+.num{font:700 54px/1 var(--serif)}
+.doc{background:#fff;border:1px solid #CFC8B8;font-size:15.5px}
+.doc .hd{background:#F0EDE6;border-bottom:1px solid #CFC8B8;padding:7px 12px;font-size:15px;color:var(--mute);display:flex;justify-content:space-between}
+.doc table{border-collapse:collapse;width:100%}
+.doc td{border-bottom:1px solid #E6E1D6;padding:6px 12px}
+.doc td:first-child{color:var(--mute);width:96px;font-variant-numeric:tabular-nums}
+.doc td:last-child{text-align:right;width:52px;font-weight:700}
+/* vòng 4 chốt ở góc trên phải các slide Phần 2 */
+.slide[data-chot] h1{max-width:1190px}
+.chotRing{position:absolute;right:78px;top:44px;width:140px;height:140px}
+code,pre{font-family:ui-monospace,Menlo,monospace}
+pre.code{background:#1F1E1B;color:#EDE8DC;padding:18px 20px;font-size:15.5px;line-height:1.55;white-space:pre}
+pre.code .c{color:#9C978C}pre.code .kw{color:#E9A07F}
+/* HUD + notes */
+#hud{position:fixed;top:10px;right:14px;font:600 13px var(--sans);color:var(--mute);display:flex;gap:14px;z-index:5;background:rgba(245,241,232,.85);padding:6px 10px}
+#hud .warn{color:var(--risk)}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--ok);z-index:5;transition:width .3s}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:46vh;overflow:auto;background:#FFFDF8;border-top:2px solid var(--ink);padding:16px 28px 22px;font-size:15.5px;line-height:1.5;z-index:6;display:none}
+#notes.show{display:block}
+#notes h4{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:10px 0 4px}
+#notes ol{padding-left:22px}#notes li{color:var(--mute)}#notes li.cur{color:var(--ink);font-weight:600}
+#notes .top{display:flex;justify-content:space-between;font-weight:700}
+#help{position:fixed;left:14px;top:10px;font:500 12px var(--sans);color:#9C978C;z-index:5}
+@media (prefers-reduced-motion:reduce){[data-s],.draw,.grow{transition:none!important}}
+body.print #hud,body.print #bar,body.print #help,body.print #notes{display:none!important}
+</style>
+</head>
+<body>
+<div id="help">← → chuyển · N ghi chú · T đồng hồ · R đặt lại · F toàn màn hình</div>
+<div id="hud"><span id="pos"></span><span id="clock">25:00</span></div>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- 1 · BÌA -->
+<section class="slide" id="s1" data-steps="1">
+  <div class="k"><span>CTC600 · Quản lý dự án phần mềm</span><span>Nhóm 4 · Cao học CNTT K33</span></div>
+  <h1 class="big" style="margin-top:90px">Quản lý ký túc xá cho 2.000 sinh viên: vì sao nhóm chọn Scrum, và áp dụng nó ra sao</h1>
+  <div class="abs" style="left:88px;top:470px;width:1424px;display:grid;grid-template-columns:7fr 14fr 3fr;gap:0" data-s="1">
+    <div class="card" style="padding-right:24px"><div class="src">Phần 1 · 7 phút</div><div style="font:700 26px var(--serif);margin-top:6px">Vì sao chọn Scrum</div><div class="src" style="margin-top:8px">Thác nước, Agile và Scrum, 4 chốt, so sánh</div></div>
+    <div class="card" style="border-color:var(--ok);padding-right:24px"><div class="src">Phần 2 · 14 phút</div><div style="font:700 26px var(--serif);margin-top:6px">Áp dụng vào dự án ký túc xá</div><div class="src" style="margin-top:8px">Bài toán, rồi đi lần lượt qua Chốt 1 đến Chốt 4 với số liệu hồ sơ</div></div>
+    <div class="card" style="border-color:var(--mute)"><div class="src">3 phút</div><div style="font:700 26px var(--serif);margin-top:6px">Hỏi đáp</div></div>
+  </div>
+  <div class="foot" style="display:flex;justify-content:space-between">
+    <span>Trình bày: Huỳnh Đăng Khoa (Scrum Master) · Võ Quốc Kha · Trần Ngọc Tú · Phan Sảo Dung · Bùi Thị Diễm Kiều</span>
+    <span>GVHD: TS. Trương Minh Thái</span>
+  </div>
+</section>
+
+<!-- 2 · THÁC NƯỚC -->
+<section class="slide" id="s2" data-steps="3">
+  <div class="k"><span>Phần 1 · Vì sao chọn Scrum</span><i>Thác nước</i></div>
+  <h1>Theo thác nước, một chỗ hiểu sai ở tuần 1 phải đến tuần 11 mới lộ ra</h1>
+  <svg id="wfSvg" role="img" aria-label="Thác nước: lỗi hiểu sai ở tuần 1 lộ ra ở tuần 11" class="abs" style="left:88px;top:270px" width="1424" height="470" viewBox="0 0 1424 470"></svg>
+  <div class="foot" data-s="3">Thác nước vẫn hợp khi yêu cầu đã chốt chắc từ đầu và người dùng chỉ cần xem ở cuối. Dự án ký túc xá thì không như vậy.</div>
+</section>
+
+<!-- 3 · AGILE VÀ SCRUM: giới thiệu, gắn 4 chốt -->
+<section class="slide" id="s3" data-steps="5">
+  <div class="k"><span>Phần 1 · Vì sao chọn Scrum</span><b>Agile và Scrum</b></div>
+  <h1>Agile là cách nghĩ, Scrum là khung làm việc: một vòng 2 tuần với bốn cơ chế trả lời bốn câu hỏi quản lý</h1>
+  <div class="abs" style="left:88px;top:226px;width:1424px">
+    <div class="src" style="margin-bottom:8px">Tuyên ngôn Agile, 2001 · bốn giá trị, vế trái được coi trọng hơn vế phải</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">
+      <div class="card" style="border-top-width:2px;padding-top:8px"><b style="color:var(--ok);font-size:18px">Cá nhân và tương tác</b><div class="src">hơn quy trình và công cụ</div></div>
+      <div class="card" style="border-top-width:2px;padding-top:8px"><b style="color:var(--ok);font-size:18px">Phần mềm chạy được</b><div class="src">hơn tài liệu đầy đủ</div></div>
+      <div class="card" style="border-top-width:2px;padding-top:8px"><b style="color:var(--ok);font-size:18px">Cộng tác với khách hàng</b><div class="src">hơn đàm phán hợp đồng</div></div>
+      <div class="card" style="border-top-width:2px;padding-top:8px"><b style="color:var(--ok);font-size:18px">Phản hồi khi có thay đổi</b><div class="src">hơn bám theo kế hoạch</div></div>
+    </div>
+  </div>
+  <svg id="flowSvg" role="img" aria-label="Scrum: một vòng 2 tuần gồm Product Backlog, Planning, Sprint Backlog, Sprint có Daily, Increment, Review, Retrospective; 4 chốt gắn lên vòng" class="abs" style="left:88px;top:330px" width="900" height="400" viewBox="0 0 900 400"></svg>
+  <div class="abs" style="left:1048px;top:342px;width:464px;display:grid;gap:10px">
+<div class="card" style="border-top-width:2px;padding-top:8px;display:grid;grid-template-columns:46px 1fr" data-s="2"><div class="num" style="font-size:36px">1</div><div><div style="font:700 21px var(--serif)">Product Backlog</div><div style="font-size:17px;margin-top:2px">Làm gì trước, làm gì sau?</div><div class="src" style="margin-top:4px">Ở dự án: 12 use case xếp vào 6 Sprint</div></div></div>
+    <div class="card" style="border-top-width:2px;padding-top:8px;display:grid;grid-template-columns:46px 1fr" data-s="3"><div class="num" style="font-size:36px">2</div><div><div style="font:700 21px var(--serif)">Sprint đóng khung 2 tuần</div><div style="font-size:17px;margin-top:2px">Bao giờ xong, ai làm, có ai quá tải?</div><div class="src" style="margin-top:4px">Ở dự án: 60 ngày, 6 mốc, không ai quá 40 giờ một tuần</div></div></div>
+    <div class="card" style="border-top-width:2px;padding-top:8px;display:grid;grid-template-columns:46px 1fr;border-color:var(--ok)" data-s="4"><div class="num" style="font-size:36px;color:var(--ok)">3</div><div><div style="font:700 21px var(--serif)">Review và Definition of Done</div><div style="font-size:17px;margin-top:2px">Làm sao biết đã xong thật?</div><div class="src" style="margin-top:4px">Ở dự án: khóa giường, BR-05, BR-15, 4 cổng DoD</div></div></div>
+    <div class="card" style="border-top-width:2px;padding-top:8px;display:grid;grid-template-columns:46px 1fr" data-s="5"><div class="num" style="font-size:36px">4</div><div><div style="font:700 21px var(--serif)">Minh bạch số liệu</div><div style="font-size:17px;margin-top:2px">Tốn bao nhiêu, tiền đi đâu?</div><div class="src" style="margin-top:4px">Ở dự án: 2.400 giờ thành 412,25 triệu, so với UCP</div></div></div>
+  </div>
+  <div class="foot" data-s="5">Scrum chỉ là một khung trong Agile; Kanban, XP cũng là Agile. Phần 2 đi lần lượt qua đúng bốn chốt này.</div>
+</section>
+
+<!-- 4 · SCRUM CHẠY THỬ: 6 Sprint trên cùng sơ đồ của slide 3 -->
+<section class="slide" id="s4" data-steps="3">
+  <div class="k"><span>Phần 1 · Vì sao chọn Scrum</span><b>Scrum</b></div>
+  <h1>Scrum cắt 12 tuần thành 6 vòng 2 tuần, vòng nào cũng kết thúc bằng một bản chạy được</h1>
+  <div class="sub abs" style="left:88px;top:236px">Đúng vòng Scrum ở slide 3, giờ chạy trên 12 tuần: Sprint 1 chậm để xem từng bước, 5 Sprint sau nhanh.</div>
+  <svg id="loopSvg" role="img" aria-label="Một vòng Scrum đầy đủ: Product Backlog, Planning, Sprint Backlog, Sprint có Daily, Increment, Review, Retrospective; 6 Sprint dồn thành 120 điểm trong 12 tuần" class="abs" style="left:88px;top:330px" width="1424" height="410" viewBox="0 0 1424 410"></svg>
+  <div class="abs" style="left:88px;top:752px;width:1424px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;font-size:16.5px;line-height:1.45" data-s="3">
+    <div class="card"><b>3 vai trò.</b> Product Owner: Võ Quốc Kha. Scrum Master: Huỳnh Đăng Khoa. Developers: Tú (backend, CSDL), Dung (frontend), Kiều (kiểm thử), Khoa (backend).</div>
+    <div class="card"><b>3 tạo tác.</b> Product Backlog (12 use case, 120 story point), Sprint Backlog (1 đến 3 use case mỗi Sprint), Increment (phần chạy được).</div>
+    <div class="card"><b>5 sự kiện.</b> Sprint 2 tuần, bên trong có Planning 2 giờ, Daily (Jira mỗi ngày, Meet 15 phút thứ 2, 4, 6), Review 1,5 giờ, Retro 1 giờ.</div>
+  </div>
+</section>
+
+<!-- 5 · SO SÁNH HAI LÀN -->
+<section class="slide" id="s5" data-steps="4">
+  <div class="k"><span>Phần 1 · Vì sao chọn Scrum</span><span>So sánh</span></div>
+  <h1>Thả cùng một lỗi vào hai cách làm: Scrum bắt được ở tuần 2, thác nước ở tuần 11</h1>
+  <svg id="cmpSvg" role="img" aria-label="Hai làn 12 tuần: Scrum bắt lỗi ở tuần 2, thác nước ở tuần 11" class="abs" style="left:88px;top:236px" width="860" height="600" viewBox="0 0 860 600"></svg>
+  <svg id="riskSvg" role="img" aria-label="Đồ thị rủi ro chưa lộ theo tuần" class="abs" style="left:88px;top:268px;visibility:hidden" width="860" height="540" viewBox="0 0 860 540"></svg>
+  <div class="abs" style="left:990px;top:250px;width:522px" data-s="2">
+    <table class="t">
+      <tr><th>Tiêu chí</th><th style="width:150px">Dự án KTX</th></tr>
+      <tr><td>Yêu cầu còn đổi khi đang làm? 18 quy tắc, có chính sách chờ duyệt (SRS 6.4)</td><td><span class="tag ok">Scrum</span></td></tr>
+      <tr><td>Người dùng xem bản thử được? Ban QLKTX dự Review mỗi 2 tuần</td><td><span class="tag ok">Scrum</span></td></tr>
+      <tr><td>Rủi ro kỹ thuật cần thử sớm? 2.000 người đặt chỗ cùng lúc, VietQR</td><td><span class="tag ok">Scrum</span></td></tr>
+      <tr><td>Đội nhỏ, trao đổi hằng ngày? 5 người</td><td><span class="tag ok">Scrum</span></td></tr>
+      <tr><td>Hạn chót và ngân sách cố định? 12 tuần học phần, BAC khóa trước</td><td><span class="tag risk">Thác nước</span></td></tr>
+    </table>
+    <div style="margin-top:18px;font-size:18px;line-height:1.45" data-s="3"><b>Kết luận:</b> điều hành hằng ngày theo Scrum, giữ WBS 44 hạng mục, Gantt và BAC từ cách lập kế hoạch truyền thống để khóa hạn và tiền.</div>
+  </div>
+</section>
+
+<!-- 6 · BÀI TOÁN -->
+<section class="slide" id="s6" data-steps="3" data-chot="0">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><span>Bài toán</span></div>
+  <h1>Bài toán: 2.000 sinh viên, 500 phòng, 12 use case, và 5 người làm trong 12 tuần</h1>
+  <div class="abs" style="left:88px;top:272px;display:flex;gap:46px">
+    <div><div class="num">2.000</div><div class="src">sinh viên đặt chỗ lúc cao điểm</div></div>
+    <div><div class="num">500</div><div class="src">phòng</div></div>
+    <div><div class="num">12</div><div class="src">use case</div></div>
+    <div><div class="num">18</div><div class="src">quy tắc nghiệp vụ</div></div>
+  </div>
+  <div class="abs" style="left:88px;top:388px;width:570px">
+    <div class="src" style="margin-bottom:8px">Vì sao cần làm: 4 điểm nghẽn hiện nay</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;font-size:15.5px;line-height:1.4">
+      <div class="card" style="padding-top:8px;border-top-width:2px"><b>1.</b> Xét duyệt đầu kỳ ùn tắc: hồ sơ giấy, xếp 4 diện ưu tiên bằng tay</div>
+      <div class="card" style="padding-top:8px;border-top-width:2px"><b>2.</b> Excel rời nhau: dễ trùng giường, vượt sức chứa, lệch khu Nam/Nữ</div>
+      <div class="card" style="padding-top:8px;border-top-width:2px"><b>3.</b> Chia điện nước bằng tay khi chuyển, trả phòng giữa kỳ</div>
+      <div class="card" style="padding-top:8px;border-top-width:2px"><b>4.</b> Báo hỏng dễ thất lạc; thiếu số liệu công nợ, lấp đầy</div>
+    </div>
+  </div>
+  <div class="abs doc" style="left:88px;top:612px;width:570px" data-s="1">
+    <div class="hd"><span>05_Bao_cao_Cuoi_ky · 4 mục tiêu cụ thể</span><span>Sprint</span></div>
+    <table id="mtTable"></table>
+  </div>
+  <svg id="teamSvg" role="img" aria-label="Đội Scrum và người xem Review" class="abs" style="left:700px;top:380px" width="812" height="330" viewBox="0 0 812 330" data-s="2"></svg>
+  <div class="abs" style="left:700px;top:735px;width:812px" data-s="3">
+    <div class="src" style="margin-bottom:8px">Kiến trúc 4 tầng</div>
+    <div style="display:grid;grid-template-columns:1fr 1.1fr 0.9fr 1.3fr;border:1.5px solid var(--ink);font-size:15.5px">
+      <div style="padding:10px 12px;border-right:1px solid var(--line)">Giao diện web<br><span class="src">ReactJS · cổng SV, quản trị</span></div>
+      <div style="padding:10px 12px;border-right:1px solid var(--line)">API và phân quyền<br><span class="src">Node.js REST · JWT, RBAC, TLS 1.3</span></div>
+      <div style="padding:10px 12px;border-right:1px solid var(--line);background:var(--okS)"><b>Nghiệp vụ</b><br><span class="src">giữ giường, BR-05, BR-15</span></div>
+      <div style="padding:10px 12px">Dữ liệu<br><span class="src">PostgreSQL/MySQL 3NF · sao lưu 02:00, Audit Log</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · CHỐT 1 -->
+<section class="slide" id="s7" data-steps="3" data-chot="1">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Chốt 1 · Product Backlog</b></div>
+  <h1>Chốt 1: 12 use case xếp theo thứ tự phụ thuộc, phần khó nhất xong trước Sprint cuối</h1>
+  <svg id="spSvg" role="img" aria-label="Số use case theo Sprint" class="abs" style="left:88px;top:260px" width="1424" height="560" viewBox="0 0 1424 560"></svg>
+  <div class="foot src">Nguồn: WBS QLKTX (Trần Ngọc Tú), sheet WBS (use case theo Sprint) và BUDGET (giờ công)</div>
+</section>
+
+<!-- 8 · CHỐT 2 -->
+<section class="slide" id="s8" data-steps="3" data-chot="2">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Chốt 2 · Sprint đóng khung</b></div>
+  <h1>Chốt 2: sáu Sprint khóa trong 60 ngày làm việc, mỗi người đúng 40 giờ một tuần</h1>
+  <svg id="tlSvg" role="img" aria-label="Dòng thời gian 6 Sprint" class="abs" style="left:88px;top:250px" width="1424" height="100" viewBox="0 0 1424 100"></svg>
+  <svg id="ganttSvg" role="img" aria-label="Gantt theo người, 12 tuần, mỗi thanh một việc WBS" class="abs" style="left:88px;top:370px" width="900" height="440" viewBox="0 0 900 440" data-s="1"></svg>
+  <div class="abs" style="left:1030px;top:380px;width:482px" data-s="2">
+    <div class="src">Sprint 5 · tuần 9 và 10 · 26/02 đến 11/03/2027</div>
+    <table class="t" style="margin-top:10px">
+      <tr><td>5.1 Kha · PO: Planning, duyệt phân bổ phí</td><td style="text-align:right;white-space:nowrap">80 giờ</td></tr>
+      <tr><td>5.2 Khoa · SM, BE: API VietQR, đối soát</td><td style="text-align:right;white-space:nowrap">80 giờ</td></tr>
+      <tr><td>5.3 Tú · BE: bảng giá, điện nước</td><td style="text-align:right;white-space:nowrap">80 giờ</td></tr>
+      <tr><td>5.4 Dung · FE: UI hóa đơn, thanh toán</td><td style="text-align:right;white-space:nowrap">80 giờ</td></tr>
+      <tr><td>5.5 Kiều · QA: kiểm thử tính phí</td><td style="text-align:right;white-space:nowrap">80 giờ</td></tr>
+    </table>
+    <div style="margin-top:22px;font-size:18px;line-height:1.45" data-s="3">10 ngày × 8 giờ = 80 giờ mỗi Sprint, đúng <b style="color:var(--risk)">40 giờ</b> một tuần. Quỹ giờ kín 100%: không ai quá tải, nhưng cũng không còn giờ dự phòng.</div>
+  </div>
+</section>
+
+<!-- 9 · CHỐT 3 · KHÓA GIƯỜNG -->
+<section class="slide" id="s9" data-steps="3" data-chot="3">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Chốt 3 · Review và Definition of Done</b></div>
+  <h1>Chốt 3: hai sinh viên cùng bấm một giường, hệ thống chỉ cho một người giữ</h1>
+  <svg id="seqSvg" role="img" aria-label="Sơ đồ tuần tự đặt giường, không khóa và có khóa dòng" class="abs" style="left:88px;top:240px" width="860" height="600" viewBox="0 0 860 600"></svg>
+  <div class="abs" style="left:990px;top:262px;width:522px">
+    <div id="lockMode" style="font:700 22px var(--serif);min-height:64px"></div>
+    <pre class="code" translate="no" data-s="2"><span class="kw">BEGIN</span>;
+<span class="kw">SELECT</span> trang_thai <span class="kw">FROM</span> giuong
+ <span class="kw">WHERE</span> ma = 'A101-G3' <span class="kw">FOR UPDATE</span>;
+<span class="c">-- SV2 dừng ở đây tới khi SV1 xong</span>
+<span class="kw">UPDATE</span> giuong <span class="kw">SET</span> trang_thai = 'DA_DAT' …;
+<span class="kw">COMMIT</span>;</pre>
+    <div class="card" style="margin-top:24px;border-color:var(--ok);font-size:17px;line-height:1.5" data-s="3">
+      <b>Definition of Done của phần này</b><br>
+      Kiểm thử đúng tình huống hai người tranh chỗ cuối (FR-05).<br>
+      Kiểm thử tải 2.000 người dùng đồng thời, gửi đơn P95 không quá 5 giây (NFR-PERF-02).<br>
+      Đạt thì mới đem ra Review.
+    </div>
+  </div>
+</section>
+
+<!-- 10 · CHỐT 3 · TIỀN -->
+<section class="slide" id="s10" data-steps="4" data-chot="3">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Chốt 3 · Review và Definition of Done</b></div>
+  <h1>Chốt 3: tiền điện nước chia theo ngày ở, và một giao dịch không bao giờ bị ghi hai lần</h1>
+  <div class="abs" style="left:88px;top:262px;width:680px" data-s="1">
+    <div class="src">BR-05 · ví dụ một phòng, hóa đơn 1.500.000 đ</div>
+    <svg id="br05Svg" role="img" aria-label="BR-05 chia hóa đơn theo ngày ở" width="680" height="330" viewBox="0 0 680 330"></svg>
+  </div>
+  <div class="abs" style="left:832px;top:262px;width:680px" data-s="2">
+    <div class="src">BR-15 · ngân hàng gửi lại cùng một giao dịch</div>
+    <svg id="br15Svg" role="img" aria-label="BR-15 webhook gửi lại chỉ ghi một lần" width="680" height="330" viewBox="0 0 680 330"></svg>
+  </div>
+  <div class="abs" style="left:88px;top:628px;width:1424px" data-s="3">
+    <div class="src" style="margin-bottom:10px">Bốn cổng Definition of Done, Increment nào cũng phải qua đủ</div>
+    <div id="gates" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink)"></div>
+  </div>
+  <div class="abs" style="left:88px;top:786px;width:1424px;display:grid;grid-template-columns:1fr 1fr;gap:44px;font-size:15.5px;line-height:1.45" data-s="4">
+    <div><b>Bàn giao (SRS 6.2):</b> phần mềm và mã nguồn, OpenAPI, SQL script, công cụ import Excel, SRS, tài liệu thiết kế, Test Report, User Manual, video hướng dẫn, 2 buổi đào tạo.</div>
+    <div><b>Nghiệm thu (SRS 6.3):</b> đạt FR-01 đến FR-12 và 18 quy tắc BR; P95 tra cứu ≤ 2 giây; chịu 2.000 người dùng; SLA ≥ 99,5%; chống SQLi, XSS, CSRF; RPO ≤ 24h, RTO ≤ 4h; ≥ 90% nhân sự dùng được sau 1 buổi; WCAG 2.1 AA.</div>
+  </div>
+</section>
+
+<!-- 11 · CHỐT 4 -->
+<section class="slide" id="s11" data-steps="3" data-chot="4">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Chốt 4 · Minh bạch số liệu</b></div>
+  <h1>Chốt 4: 2.400 giờ công thành 412,25 triệu, và khớp với ước lượng UCP 399,15 triệu</h1>
+  <svg id="costSvg" role="img" aria-label="Chi phí cộng dồn thành BAC" class="abs" style="left:88px;top:262px" width="700" height="404" viewBox="0 0 700 404" data-s="1"></svg>
+  <svg id="sCurveSvg" role="img" aria-label="Chi phí lũy kế theo Sprint" class="abs" style="left:830px;top:262px" width="682" height="380" viewBox="0 0 682 380" data-s="2"></svg>
+  <svg id="ucpSvg" role="img" aria-label="UCP so với BAC" class="abs" style="left:88px;top:680px" width="1424" height="170" viewBox="0 0 1424 170" data-s="3"></svg>
+</section>
+
+<!-- 12 · ĐỐI CHIẾU LÝ THUYẾT VỚI DỰ ÁN -->
+<section class="slide" id="s12" data-steps="2" data-chot="all">
+  <div class="k"><span>Phần 2 · Áp dụng vào ký túc xá</span><b>Đối chiếu</b></div>
+  <h1>Mỗi phần lý thuyết ở Phần 1 đều có chỗ chạy thật trong dự án ký túc xá</h1>
+  <div class="abs" style="left:88px;top:262px;width:1424px">
+    <table class="t" id="mapTable" style="font-size:18px">
+      <tr><th style="width:300px">Phần 1 nói tới</th><th style="width:300px">Nghĩa là</th><th style="color:var(--ok)">Ở dự án ký túc xá</th></tr>
+      <tr><td><b>Vai trò</b></td><td class="src" style="font-size:17px">PO, Scrum Master, Developers</td><td data-s="1">Kha là PO · Khoa là Scrum Master · Tú, Dung, Kiều, Khoa là Developers</td></tr>
+      <tr><td><b>Product Backlog</b> · chốt 1</td><td class="src" style="font-size:17px">Danh sách việc có thứ tự</td><td data-s="1">12 use case xếp theo phụ thuộc vào 6 Sprint</td></tr>
+      <tr><td><b>Sprint, Planning</b> · chốt 2</td><td class="src" style="font-size:17px">Khung 2 tuần cố định</td><td data-s="1">6 Sprint trong 60 ngày làm việc, 01/01/2027 đến 25/03/2027, mỗi người đúng 40 giờ một tuần</td></tr>
+      <tr><td><b>Daily Scrum</b></td><td class="src" style="font-size:17px">Đồng bộ mỗi ngày</td><td data-s="1">Cập nhật Jira mỗi ngày, họp 15 phút trên Meet thứ 2, 4, 6</td></tr>
+      <tr><td><b>Increment, DoD</b> · chốt 3</td><td class="src" style="font-size:17px">Xong thật mới tính</td><td data-s="1">4 cổng DoD, test tranh chỗ cuối (FR-05), test tải 2.000 người</td></tr>
+      <tr><td><b>Review</b> · chốt 3</td><td class="src" style="font-size:17px">Người dùng xem bản chạy</td><td data-s="1">Ban QLKTX xem khóa giường, chia tiền điện nước, thanh toán VietQR</td></tr>
+      <tr><td><b>Retro, minh bạch</b> · chốt 4</td><td class="src" style="font-size:17px">Nhìn lại, công khai số liệu</td><td data-s="1">2.400 giờ công, 412,25 triệu, chi phí cộng dồn theo Sprint</td></tr>
+      <tr data-s="2" style="background:var(--riskS)"><td style="padding-left:10px"><b>Giữ từ kế hoạch truyền thống</b></td><td class="src" style="font-size:17px">Khóa hạn và tiền</td><td>WBS 44 hạng mục, Gantt 60 ngày, BAC 412,25 triệu</td></tr>
+    </table>
+  </div>
+  <div class="foot" data-s="2">Scrum điều hành nhịp làm việc từng 2 tuần; WBS, Gantt và BAC giữ hạn và tiền. Đây là cách làm lai đã chọn ở slide 5.</div>
+</section>
+
+<!-- 13 · KẾT -->
+<section class="slide" id="s13" data-steps="2">
+  <div class="k"><span>Tóm lại</span></div>
+  <h1>Chọn Scrum vì yêu cầu còn đổi và rủi ro cần thử sớm, rồi giữ kỷ luật bằng bốn chốt</h1>
+  <div class="abs" style="left:88px;top:262px;width:1424px">
+    <table class="t" style="font-size:20px">
+      <tr><td style="width:240px"><b>Chốt 1</b> Backlog</td><td>12 use case xếp theo phụ thuộc, Sprint 6 chừa cho UAT và bàn giao</td></tr>
+      <tr><td><b>Chốt 2</b> Sprint</td><td>60 ngày, 6 mốc bàn giao, mỗi người đúng 40 giờ một tuần</td></tr>
+      <tr><td><b>Chốt 3</b> Review, DoD</td><td>Khóa dòng chặn đặt trùng giường; BR-05 chia theo ngày ở; BR-15 không ghi trùng giao dịch</td></tr>
+      <tr><td><b>Chốt 4</b> Minh bạch</td><td>2.400 giờ, 412,25 triệu, khớp UCP 399,15 triệu</td></tr>
+    </table>
+  </div>
+  <div class="abs" style="left:88px;top:520px;width:1424px;display:grid;grid-template-columns:1fr 1.25fr;gap:56px;font-size:16.5px;line-height:1.45" data-s="1">
+    <div class="card" style="border-color:var(--ok)"><b style="color:var(--ok)">Thuận lợi khi chạy Scrum</b>
+      <div style="margin-top:8px">Chỉnh được chỉ tiêu, bảng giá, quy tắc ưu tiên (SRS 6.4) ngay sau mỗi Review.</div>
+      <div style="margin-top:6px">Tiến độ, người phụ trách, điểm nghẽn hiện rõ trên Jira.</div>
+      <div style="margin-top:6px">Lỗi tích hợp lộ ra trong từng Sprint, không dồn về tuần cuối.</div>
+      <div style="margin-top:6px">Nhóm 5 người trao đổi trực tiếp, quyết định nhanh, ít thủ tục.</div></div>
+    <div class="card" style="border-color:var(--risk)"><b style="color:var(--risk)">Thách thức và cách xử lý</b>
+      <div style="margin-top:8px">Áp lực bàn giao mỗi 2 tuần: chia story vừa sức, 1 đến 3 use case mỗi Sprint, làm luồng lõi trước.</div>
+      <div style="margin-top:6px">Một người kiêm nhiều vai: chuẩn hóa OpenAPI, CSDL từ Sprint 1; Dev và QA review chéo.</div>
+      <div style="margin-top:6px">Phình phạm vi: Product Owner giữ Backlog trong khung 12 use case của SRS.</div>
+      <div style="margin-top:6px">Phối hợp từ xa: cố định họp 15 phút thứ 2, 4, 6 trên Meet, cập nhật Jira mỗi ngày.</div></div>
+  </div>
+  <div class="abs" style="left:88px;top:780px" data-s="2"><div style="font:700 44px var(--serif)">Cảm ơn thầy và các bạn.</div><div class="sub" style="margin-top:6px">Em xin nhận câu hỏi.</div></div>
+</section>
+
+</div><!-- /stage -->
+
+<div id="notes"></div>
+
+<script id="notesData" type="application/json">
+[
+{
+"t": "0:00-1:00",
+"y": "Một câu hỏi xuyên suốt: với dự án ký túc xá này, cách làm nào giúp phát hiện sai sớm mà vẫn giữ được hạn và ngân sách.",
+"s": [
+"Em chào thầy Trương Minh Thái và các bạn. Em là Huỳnh Đăng Khoa, Scrum Master của Nhóm 4, hôm nay em trình bày thay cho cả nhóm năm người. Đề tài của nhóm là phần mềm quản lý ký túc xá cho 2.000 sinh viên. Cả bài xoay quanh một câu hỏi: với dự án này, làm sao phát hiện chỗ sai thật sớm mà vẫn giữ được hạn nộp và ngân sách?",
+"Bài có hai phần. Phần 1, khoảng 7 phút: vì sao nhóm chọn Scrum chứ không làm theo thác nước. Trong Phần 1 em giới thiệu bốn chốt, tức bốn cơ chế của Scrum nhóm mang vào dự án. Phần 2, khoảng 14 phút, đi qua đúng bốn chốt đó bằng số liệu thật trong hồ sơ: use case, lịch Gantt, cách khóa giường và bảng dự toán. Cuối bài em dành 3 phút để thầy và các bạn hỏi."
+],
+"n": "Để thấy vì sao phải chọn, em bắt đầu với cách làm quen thuộc nhất là thác nước.",
+"d": "Bài đi theo mạch vấn đề rồi tới giải pháp. Nếu bị rút ngắn thời gian, giữ slide 5 (so sánh) và slide 9 (khóa giường): đó là hai ý chính của mỗi phần."
+},
+{
+"t": "1:00-2:30",
+"y": "Thác nước chỉ cho người dùng xem sản phẩm ở cuối, nên lỗi hiểu sai yêu cầu lộ ra muộn và sửa đắt.",
+"s": [
+"Giả sử nhóm làm dự án này theo thác nước, trong cùng 12 tuần. Thác nước đi từng bậc: khảo sát 2 tuần, thiết kế 2 tuần, viết code 5 tuần, kiểm thử 3 tuần. Xong bậc trước mới sang bậc sau. Thầy để ý cột bên trái: người dùng chỉ gặp nhóm ở bậc đầu, lúc khảo sát, và ở bậc cuối, lúc kiểm thử.",
+"Giờ giả sử ngay tuần đầu, nhóm hiểu sai một quy tắc, ví dụ BR-05, cách chia tiền điện nước. Chấm đỏ là lỗi đó. Nó đi theo tài liệu khảo sát xuống thiết kế, rồi xuống code. Suốt quãng này không ai thấy, vì người dùng chưa được xem gì chạy thật, chỉ có tài liệu.",
+"Tới tuần 11, lúc kiểm thử, người dùng mới thấy kết quả chia tiền sai. Lúc đó phải quay ngược lên sửa thiết kế, sửa code, rồi test lại, trong khi chỉ còn khoảng 1 tuần. Lỗi sinh ra ở tuần 1, tới tuần 11 mới bị bắt.",
+"Nói cho công bằng: thác nước vẫn hợp khi yêu cầu đã chốt chắc từ đầu và người dùng chỉ cần xem ở cuối. Dự án ký túc xá thì không như vậy: có 18 quy tắc nghiệp vụ, và một số chính sách còn chờ nhà trường duyệt."
+],
+"n": "Agile và Scrum xử lý đúng chỗ này: cho người dùng xem bản chạy thật sớm. Trước hết, em nói sơ qua Agile và Scrum là gì.",
+"d": "Thác nước hợp khi yêu cầu đã chốt chắc, người dùng chỉ cần gặp ở đầu và cuối, công nghệ quen thuộc. Dự án KTX có 18 quy tắc nghiệp vụ và một danh sách chính sách còn chờ Ban QLKTX và nhà trường duyệt (SRS mục 6.4), nên khó chốt chắc từ tuần 1. Lỗi BR-05 ở đây là tình huống giả định để minh họa, không phải lỗi nhóm đã gặp."
+},
+{
+"t": "2:30-4:00",
+"y": "Agile là cách nghĩ, Scrum là khung làm việc. Một vòng Scrum có 4 chỗ nhóm dựa vào, gọi là 4 chốt: làm gì trước, bao giờ xong, xong thật chưa, tốn bao nhiêu.",
+"s": [
+"Trước khi so sánh, em nói sơ qua Agile và Scrum. Agile là một cách nghĩ, gói trong Tuyên ngôn năm 2001 với bốn giá trị: cá nhân và tương tác hơn quy trình và công cụ; phần mềm chạy được hơn tài liệu đầy đủ; cộng tác với khách hàng hơn đàm phán hợp đồng; phản hồi khi có thay đổi hơn bám theo kế hoạch. Vế phải vẫn có giá trị, chỉ là vế trái được coi trọng hơn.",
+"Scrum là một khung làm việc cụ thể theo cách nghĩ đó. Một vòng như sau: việc nằm trong Product Backlog; buổi Planning chọn ra Sprint Backlog; nhóm làm trong Sprint 2 tuần, tức 10 ngày, có Daily Scrum 15 phút; cuối vòng ra Increment chạy được, đem ra Review với người dùng, rồi Retrospective để nhóm tự nhìn lại trước vòng sau. Nét xanh phía trên là góp ý ở Review quay về Product Backlog.",
+"Trên vòng này nhóm dựa vào 4 cơ chế, em gọi là 4 chốt, mỗi chốt trả lời một câu hỏi quản lý. Chốt 1, Product Backlog: làm gì trước, làm gì sau. Ở dự án: 12 use case xếp vào 6 Sprint.",
+"Chốt 2, Sprint đóng khung 2 tuần: bao giờ xong, ai làm, có ai quá tải không. Ở dự án: 60 ngày làm việc, 6 mốc, không ai quá 40 giờ một tuần.",
+"Chốt 3, Review cùng Definition of Done: làm sao biết một phần đã xong thật, chứ không chỉ chạy được trên máy của người viết. Ở dự án: khóa giường khi 2.000 người cùng đặt, chia tiền điện nước BR-05, không ghi trùng tiền BR-15, qua 4 cổng DoD. Chính chốt này sẽ bắt lỗi BR-05 ở slide 5.",
+"Chốt 4, minh bạch số liệu: dự án tốn bao nhiêu và tiền đi vào đâu; Review và Retro là lúc nhìn lại số giờ, số tiền của từng Sprint. Ở dự án: 2.400 giờ thành 412,25 triệu, có so với ước lượng UCP. Scrum chỉ là một khung trong Agile; Kanban, XP cũng là Agile. Phần 2 sẽ đi lần lượt qua đúng 4 chốt này."
+],
+"n": "Giờ em cho chính vòng này chạy trên 12 tuần của dự án.",
+"d": "Tuyên ngôn Agile (2001) có 4 giá trị và 12 nguyên tắc; câu 'vế phải vẫn có giá trị' giải thích vì sao nhóm giữ WBS, Gantt, BAC mà vẫn là Agile. Chốt 4 dựa trên ba trụ cột của Scrum: minh bạch, kiểm tra, thích ứng. Review và Retro là lúc kiểm tra; số liệu giờ công và chi phí công khai để cả nhóm và giảng viên cùng kiểm."
+},
+{
+"t": "4:00-5:45",
+"y": "Cùng vòng ở slide 3, chạy trên 12 tuần: 6 lần bàn giao, tức 6 lần Ban QLKTX được xem bản chạy thật và sửa sai.",
+"s": [
+"Đây là đúng vòng Scrum ở slide trước, giờ cho chạy trên 12 tuần của dự án. Bên trái, Product Backlog còn 12 use case. Bên phải là cột Increment, phần đã chạy được, và 12 ô là 12 tuần.",
+"Xem Sprint 1. Planning khoảng 2 giờ chọn UC 01 và 02, Backlog còn 10 use case. Nhóm làm 10 ngày; ô Daily chớp là mỗi ngày cập nhật Jira, thứ 2, 4, 6 họp 15 phút trên Meet. Hết 10 ngày ra Increment: khối S1 · UC 01, 02. Review 1,5 giờ: Ban QLKTX xem bản chạy thật, góp ý quay về Backlog. Retro 1 giờ, rồi sang vòng sau.",
+"Lặp lại đủ 6 vòng. Backlog về 0, Increment cao dần tới 12 / 12 use case, 12 tuần đầy. Mỗi khối xanh là một lần Ban QLKTX được xem sản phẩm thật. Thác nước cho xem một lần ở tuần 11; Scrum cho xem 6 lần.",
+"Gói gọn lại, Scrum có 3 vai trò, 3 tạo tác và 5 sự kiện. Trong nhóm: anh Kha là Product Owner, em là Scrum Master kiêm backend, các bạn Tú, Dung, Kiều cùng em là Developers. Ba tạo tác là Product Backlog còn 12 use case, Sprint Backlog 1 đến 3 use case mỗi Sprint, và Increment. Năm sự kiện là chính Sprint 2 tuần, bên trong có Planning, Daily, Review và Retro."
+],
+"n": "Vậy cùng lỗi BR-05 như ở slide 2, đưa vào hai cách làm thì khác nhau ra sao?",
+"d": "Sprint là sự kiện bao bốn sự kiện còn lại, nên 5 sự kiện gồm Sprint, Planning, Daily, Review, Retro. Daily của nhóm chạy kiểu kết hợp vì làm từ xa: cập nhật Jira hằng ngày, họp đứng 15 phút trên Google Meet vào thứ 2, 4, 6. Thời lượng: Planning 2 giờ, Review 1,5 giờ, Retro 1 giờ (file 00, slide 4). Một Increment chỉ tính là xong khi đạt Definition of Done, phần này nói ở Chốt 3."
+},
+{
+"t": "5:45-8:00",
+"y": "Chọn Scrum vì yêu cầu còn đổi và rủi ro kỹ thuật cần thử sớm; giữ WBS và BAC vì hạn chót và ngân sách cố định.",
+"s": [
+"Em đặt hai cách làm lên cùng một thước 12 tuần. Làn trên là thác nước: bốn giai đoạn nối nhau. Làn dưới là Scrum: 6 Sprint. Cuối mỗi Sprint có một ô thoi, là buổi Review với Ban QLKTX; qua Review thì Sprint đó tô xanh, nghĩa là đã có phần chạy được.",
+"Em thả cùng lỗi BR-05 vào cả hai làn; vạch dọc là tuần hiện tại. Bên Scrum, lỗi đi hết Sprint 1 thì chạm Review ở tuần 2. Ban QLKTX nhìn con số chia tiền là thấy sai, nhóm sửa luôn trong Sprint 2, chấm chuyển xanh. Bên thác nước, chấm đỏ mờ vì lỗi nằm im trong tài liệu; nó trôi qua thiết kế, qua code, tới kiểm thử ở tuần 11 mới lộ ra. Ngoặc đỏ giữa hai làn là quãng chênh: gần 9 tuần.",
+"Nhưng không phải dự án nào cũng hợp Scrum, nên nhóm so trên 5 tiêu chí. Yêu cầu còn đổi khi đang làm? Có: 18 quy tắc và một danh sách chính sách chờ duyệt. Người dùng xem được bản thử? Có: Ban QLKTX dự Review mỗi 2 tuần. Rủi ro kỹ thuật cần thử sớm? Có: 2.000 người đặt chỗ cùng lúc, và tích hợp VietQR. Đội nhỏ, trao đổi hằng ngày? 5 người. Bốn tiêu chí này nghiêng về Scrum.",
+"Tiêu chí thứ năm là hạn chót và ngân sách cố định: 12 tuần của học phần, ngân sách khóa trước. Chỗ này kế hoạch truyền thống làm tốt hơn. Vì vậy nhóm làm lai: điều hành hằng ngày theo Scrum, nhưng giữ WBS 44 hạng mục, Gantt và ngân sách BAC để khóa hạn và tiền. Hai thứ giữ lại này em sẽ cho thầy xem ở Chốt 2 và Chốt 4.",
+"Đồ thị này tóm lại Phần 1. Đường cam là rủi ro chưa lộ của thác nước: tích dần tới lúc kiểm thử rồi mới giảm. Đường xanh là Scrum: lên một chút lại bị cắt xuống sau mỗi lần Review. Ý này theo Barry Boehm: lỗi phát hiện càng muộn thì sửa càng tốn; dòng nguồn nằm ngay dưới đồ thị. Đây là mô phỏng định tính để minh họa xu hướng, không phải số đo."
+],
+"n": "Sang Phần 2. Trước khi đi qua 4 chốt ở slide 3, em nói nhanh bài toán.",
+"d": "Đồ thị rủi ro là mô phỏng định tính, không phải số đo. Nếu bị hỏi 'vậy là lai ghép à': đúng. Kế hoạch tổng (WBS 44 hạng mục, 60 ngày, BAC 412,25 triệu) lập theo kiểu truyền thống để khóa hạn và tiền; nhịp làm việc 2 tuần theo Scrum để phát hiện sai sớm."
+},
+{
+"t": "8:00-9:45",
+"y": "Bài toán đủ lớn và đủ nhiều quy tắc để cần Scrum: 12 use case, 18 quy tắc nghiệp vụ, 2.000 người dùng cùng lúc lúc cao điểm.",
+"s": [
+"Ký túc xá cần quản lý 2.000 sinh viên và 500 phòng; hệ thống có 12 use case và 18 quy tắc nghiệp vụ. Vì sao phải làm: hiện có 4 điểm nghẽn. Một, xét duyệt đầu kỳ ùn tắc vì hồ sơ giấy và xếp 4 diện ưu tiên bằng tay. Hai, các file Excel rời nhau nên dễ xếp trùng giường, vượt sức chứa, lệch khu Nam, Nữ. Ba, chia điện nước bằng tay khi sinh viên chuyển hay trả phòng giữa kỳ. Bốn, báo hỏng dễ thất lạc, và lãnh đạo thiếu số liệu công nợ, tỷ lệ lấp đầy.",
+"Từ 4 điểm nghẽn, nhóm đặt 4 mục tiêu: MT1 nền tảng và an toàn, MT2 lưu trú và hợp đồng, MT3 tài chính và VietQR, MT4 cơ sở vật chất, kỷ luật và báo cáo. Cột phải ghi use case và Sprint của từng mục tiêu; 12 use case chia hết vào 4 mục tiêu, và đọc cột Sprint là thấy thứ tự làm.",
+"Đội Scrum là 5 người trong vòng tròn. Bên phải là 5 nhóm người dùng: Quản trị viên, Ban QLKTX, Kế toán, Kỹ thuật và Sinh viên. Cùng giảng viên hướng dẫn, họ là người ngồi xem ở các buổi Review. Ban QLKTX chính là người bắt lỗi BR-05 ở tuần 2 trong ví dụ lúc nãy.",
+"Hệ thống chia 4 tầng. Giao diện web viết bằng ReactJS. API Node.js với JWT, phân quyền theo vai trò, chạy qua HTTPS TLS 1.3. Tầng nghiệp vụ. Và cơ sở dữ liệu PostgreSQL hoặc MySQL chuẩn 3NF, 12 nhóm bảng, sao lưu 2 giờ sáng mỗi ngày, có Audit Log lưu 12 tháng. Ô xanh là tầng nghiệp vụ, chỗ có ba việc khó nhất: giữ giường, chia điện nước, ghi nhận thanh toán. Cả ba em sẽ quay lại ở Chốt 3."
+],
+"n": "Chốt 1: với 12 use case này, làm cái nào trước?",
+"d": "Mục tiêu chung trong báo cáo cuối kỳ: phần mềm Web QLKTX v1.1 phục vụ ít nhất 2.000 sinh viên và 500 phòng, chuẩn hóa nghiệp vụ nội trú, bỏ sai sót tính phí thủ công, có số liệu điều hành tức thời. Chỉ tiêu tải theo SRS NFR-PERF-01: 500 người dùng đồng thời lúc bình thường, 2.000 lúc cao điểm. Phạm vi v1.1 chưa gồm camera nhận diện khuôn mặt và kế toán tổng hợp toàn trường."
+},
+{
+"t": "9:45-11:30",
+"y": "Backlog xếp theo phụ thuộc: nền tảng trước, phần tranh chỗ giữa kỳ, thanh toán ở Sprint 5, chừa Sprint 6 để nghiệm thu.",
+"s": [
+"Product Backlog gồm 12 use case, tổng 120 story point theo file 00. Em không xếp theo điểm mà xếp theo phụ thuộc: cái nào cần cái khác thì làm sau.",
+"Sáu cột là 6 Sprint, số trong cột là số use case: 2, 2, 2, 1, 2, 3. Sprint 1 làm đăng nhập và phân quyền, UC 01 và 02: mọi chức năng khác đều cần biết ai đang đăng nhập, nên phải làm đầu tiên. Sprint 2 làm khu nhà, phòng và hồ sơ sinh viên, UC 03 và 07, vì phải có phòng thì mới đăng ký được. Sprint 6 có UC 10, 11, 12, và chừa chỗ cho UAT và bàn giao.",
+"Hai cột cam là hai chỗ rủi ro. Sprint 3, UC 04 và 05, làm đăng ký và xếp phòng: chỗ 2.000 người tranh chỗ. Nhóm đặt nó ở giữa kỳ để còn 3 Sprint sau kiểm lại; em nói kỹ ở slide 9. Sprint 5, UC 08 và 09, là điện nước và thanh toán VietQR: tiền thật. Nó phải đứng sau Sprint 4 vì thanh toán cần hóa đơn, hóa đơn cần hợp đồng và chỉ số điện nước, và phải xong trước Sprint cuối.",
+"Hàng dưới là giờ công: mỗi Sprint 400 giờ, tức 5 người nhân 80 giờ. Sprint nào cũng 400 giờ, nên khác nhau giữa các Sprint là số use case. Cộng 6 Sprint ra 2.400 giờ; con số này em dùng lại ở Chốt 4."
+],
+"n": "Biết làm gì trước rồi, câu hỏi tiếp theo là bao giờ xong và ai làm.",
+"d": "Nếu bị hỏi vì sao VietQR không làm sớm hơn: thanh toán cần hóa đơn, hóa đơn cần hợp đồng và chỉ số điện nước, nên Sprint 5 phải đi sau Sprint 4 (Sprint 5 bắt đầu 26/02/2027, sau mốc Sprint 4 ngày 25/02). Số use case theo Sprint: 2, 2, 2, 1, 2, 3, tổng 12. Giờ mỗi Sprint 400, tổng 2.400."
+},
+{
+"t": "11:30-13:15",
+"y": "Sprint đóng khung giúp khóa ngày bàn giao; mỗi người đúng 40 giờ một tuần, không ai phải tăng ca.",
+"s": [
+"Sáu Sprint khóa trong 60 ngày làm việc · 44 hạng mục WBS, từ 01/01/2027 tới 25/03/2027. Mỗi hình thoi là một mốc bàn giao: 14/01, 28/01, 11/02, 25/02, 11/03 và 25/03. Đóng khung nghĩa là mốc không dời; theo Scrum, việc chưa xong thì trả về Backlog chứ không kéo dài Sprint.",
+"Mỗi hàng là một người: Kha là PO, Khoa là SM kiêm BE, Tú là BE, Dung là FE, Kiều là QA. Cột là 12 tuần, mỗi thanh là một việc WBS có mã. Ví dụ hàng Kha có 1.1 rồi 1.2 nối tiếp. Mỗi người chỉ làm một việc tại một thời điểm, không chồng.",
+"Sprint 5 là tuần 9 và 10, từ 26/02 đến 11/03/2027. Năm người, năm việc: 5.1 Kha, 5.2 Khoa, 5.3 Tú, 5.4 Dung, 5.5 Kiều. Mỗi việc 10 ngày, 80 giờ, tức 40 giờ mỗi tuần.",
+"Một Sprint là 10 ngày, 8 giờ mỗi ngày, tức 80 giờ mỗi người, đúng 40 giờ một tuần. Quỹ giờ kín 100%: không ai quá tải, nhưng cũng không còn giờ dự phòng."
+],
+"n": "Có lịch rồi, nhưng làm sao biết mỗi Sprint xong thật? Đó là Chốt 3.",
+"d": "Lịch 60 ngày tính liên tục thứ 2 đến thứ 6, 8 giờ mỗi ngày; 01/01/2027 tính là ngày làm. File không trừ ngày lễ vì không ghi ngày nghỉ nào. Quỹ giờ 2.400 kín 100%, không có giờ dự phòng. Tết Nguyên đán 2027 có thể rơi vào Sprint 3, chưa tra lịch chính thức. Câu trả lời mẫu: nhóm sẽ dời lịch theo ngày nghỉ, giữ số ngày làm việc; phần dự phòng nằm ở việc PO xếp lại Backlog, không ở giờ trống."
+},
+{
+"t": "13:15-16:00",
+"y": "Khóa dòng biến hai yêu cầu đồng thời thành hai yêu cầu nối tiếp, nên không bao giờ đặt trùng giường.",
+"s": [
+"Chốt 3 là Review cộng Definition of Done. Em lấy tình huống khó nhất: đầu kỳ, hàng nghìn sinh viên vào đặt chỗ cùng lúc. Sơ đồ có ba cột: sinh viên 1, bản ghi của giường A101-G3 trong cơ sở dữ liệu, và sinh viên 2. Thời gian chạy từ trên xuống. Ô nhỏ dưới tên giường là trạng thái của giường, lúc này đang trống.",
+"Nếu không khóa: hai sinh viên bấm gần như cùng lúc. Cả hai đọc dòng của giường, cả hai thấy trống. Cả hai được ghi hợp đồng. Kết quả: 1 giường, 2 hợp đồng. Lỗi kiểu này thử một người bấm thì không bao giờ thấy, chỉ lộ khi nhiều người bấm cùng lúc.",
+"Có khóa dòng, câu lệnh SELECT FOR UPDATE bên phải. Sinh viên 1 đến trước, khóa dòng của giường; thanh xanh dọc là khoảng thời gian giữ khóa. Sinh viên 2 đến sau cũng xin khóa nhưng phải chờ, chính là khung đỏ nét đứt, đúng dòng chú thích trong đoạn SQL. Sinh viên 1 ghi hợp đồng, COMMIT, nhả khóa. Lúc đó sinh viên 2 mới đọc được, thấy đã đặt, và chọn giường khác. Khóa dòng biến hai yêu cầu cùng lúc thành hai yêu cầu nối tiếp.",
+"Viết code như vậy chưa đủ để gọi là xong. Definition of Done của phần này yêu cầu hai bài kiểm: kiểm đúng tình huống hai người tranh chỗ cuối cùng, mã FR-05; và kiểm tải 2.000 người dùng đồng thời, gửi đơn với P95 không quá 5 giây, mã NFR-PERF-02. Đạt cả hai thì mới đem ra Review cho Ban QLKTX. Phần này làm ở Sprint 3, nên còn 3 Sprint sau để kiểm lại."
+],
+"n": "Giường là chuyện tranh chấp. Chuyện thứ hai dễ sai là tiền, và đây là chỗ lỗi BR-05 ở đầu bài quay lại.",
+"d": "FOR UPDATE khóa ở mức dòng: chỉ giường A101-G3 bị khóa, các giường khác vẫn đặt bình thường, nên không làm chậm cả hệ thống. Giao dịch ACID: lỗi giữa chừng thì hoàn tác toàn bộ. Kiểm thử tải dùng hạ tầng giả lập 2.000 người dùng (định mức DM-02, 1 triệu đồng, gắn với việc 3.5 ở Sprint 3)."
+},
+{
+"t": "16:00-18:45",
+"y": "Hai quy tắc tiền, hai cơ chế kiểm: chia theo ngày ở thật, và mỗi giao dịch có mã duy nhất.",
+"s": [
+"Hai quy tắc tiền dễ sai nhất là BR-05 và BR-15. BR-05 chính là quy tắc em giả định bị hiểu sai ở slide 2.",
+"BR-05 chia tiền điện nước theo số ngày ở thật: ngày đến tính, ngày rời không tính. Ví dụ phòng có hóa đơn 1.500.000 đồng. Ba bạn ở 30, 30 và 15 ngày, tổng 75 ngày-người, mỗi ngày-người 20.000 đồng. Ba bạn trả 600, 600 và 300 nghìn. Nếu chia đều thì bạn C ở nửa tháng vẫn trả 500 nghìn: đó là kiểu hiểu sai mà Review ở tuần 2 phải bắt được.",
+"BR-15 xử lý chuyện ngân hàng báo cùng một giao dịch hai lần qua webhook VietQR. Lần đầu, hệ thống ghi thu 600.000 đồng. Lần sau cùng mã giao dịch, hệ thống thấy mã đã có thì bỏ qua. Số dư chỉ cộng một lần. Đây cũng là bản demo của Increment Sprint 5: phát lại cùng một webhook, hệ thống chỉ ghi thu một lần.",
+"Gom lại, Increment nào cũng phải qua 4 cổng Definition of Done. Một, mã nguồn được review qua pull request, API theo OpenAPI. Hai, chạy đủ test case FR và NFR liên quan, hồi quy trước khi ghép. Ba, đúng quy tắc nghiệp vụ, như BR-05 và BR-15 vừa rồi. Bốn, đủ hồ sơ bàn giao. Thiếu cổng nào thì chưa tính là xong.",
+"Cuối cùng là đích của cả dự án. Bàn giao theo SRS 6.2: phần mềm và mã nguồn, OpenAPI, SQL script, công cụ import Excel, tài liệu, User Manual, video và 2 buổi đào tạo. Nghiệm thu theo SRS 6.3: đạt 12 chức năng và 18 quy tắc, tra cứu P95 không quá 2 giây, chịu tải 2.000 người, SLA 99,5%, chống SQL injection, XSS, CSRF, phục hồi trong 4 giờ, và ít nhất 90% nhân sự dùng được sau một buổi tập huấn. DoD là cổng nhỏ của mỗi Sprint; nghiệm thu là cổng lớn cuối dự án."
+],
+"n": "Chốt cuối: tất cả công việc này tốn bao nhiêu tiền.",
+"d": "Các con số ở đây là ví dụ minh họa. SRS BR-05: ngày đến tính, ngày rời không tính. BR-15: mỗi giao dịch, biên lai có mã duy nhất, ghi thu nguyên tử, không ghi trùng khi webhook lặp. Kiểm ở tiêu chí FR-08 và FR-09. Tên kỹ thuật của cách làm này là idempotency."
+},
+{
+"t": "18:45-21:00",
+"y": "Chi phí minh bạch tới từng giờ công, và nhóm giải thích được vì sao lệch so với UCP.",
+"s": [
+"Nhóm dự toán từ dưới lên: lấy 44 hạng mục trong WBS, ước giờ từng việc, cộng ra 2.400 giờ công. Đây là quỹ giờ của 5 người trong 6 Sprint, cũng là con số ở hàng giờ công của slide 7.",
+"Đi từ trái sang phải. 2.400 giờ nhân 95.085,90 đồng một giờ, theo mức lương cơ sở ở Nghị định 73/2024, ra 228,21 triệu tiền nhân công. Cộng 7,5 triệu chi phí trực tiếp khác: VPS, môi trường test tải, môi trường VietQR và SMTP, môi trường UAT, đào tạo, in hồ sơ. Cộng chi phí chung 65%, tức 153,21 triệu, và thu nhập chịu thuế tính trước 6%, tức 23,33 triệu, theo Công văn 2589. Cột xanh cuối là BAC, ngân sách cơ sở: 412,25 triệu.",
+"Bên phải là chi phí cộng dồn theo Sprint: 69,15 triệu sau Sprint 1, 270,46 triệu sau Sprint 4, 412,25 triệu khi bàn giao. Sprint 6 tốn 72,64 triệu, cao nhất, vì có UAT, đào tạo và in hồ sơ. Mỗi điểm trên đường cũng là một mốc Review, nên tiền và sản phẩm được kiểm cùng lúc.",
+"Ước lượng theo điểm use case, UCP, ra 399,15 triệu. BAC 412,25 triệu cao hơn 13,1 triệu, tức 103,3% UCP. UCP tính 1.714,3 giờ nỗ lực, nhân hệ số 1,4 thành 2.400 giờ, đúng quỹ giờ của WBS. Chênh 13,1 triệu chính là 7,5 triệu chi phí trực tiếp khác nhân 1,65 và nhân 1,06. Hai cách tính độc lập khớp nhau."
+],
+"n": "Trước khi kết, em đặt lý thuyết cạnh dự án một lần.",
+"d": "Đơn giá giờ: lương cơ sở 2.340.000 nhân hệ số 4,32, cộng 12% lương phụ, 4% khoán, 34,5% bảo hiểm, ra 15.213.744 đồng một tháng; chia 20 ngày, chia 8 giờ, ra 95.085,90. UCP: E × P = 1.714,3 giờ, nhân 1,4 ra 2.400 giờ, khớp quỹ giờ WBS; GPM UCP 399,15 triệu. BAC 412,25 triệu cao hơn 13,1 triệu, và 13,1 triệu = 7,5 × 1,65 × 1,06. Hai cách tính độc lập khớp nhau."
+},
+{
+"t": "21:00-22:00",
+"y": "Lý thuyết ở Phần 1 không nằm trên giấy: vai trò, Backlog, Sprint, Daily, DoD, Review, Retro đều có người, có số liệu, có ngày tháng trong dự án.",
+"s": [
+"Trước khi kết, em đặt lý thuyết cạnh dự án một lần. Cột trái là những gì em đã nói ở Phần 1: vai trò, Product Backlog, Sprint, Daily Scrum, Increment và Definition of Done, Review, Retro. Cột giữa là nghĩa ngắn gọn của từng thứ.",
+"Cột phải là chỗ nó chạy trong dự án. Vai trò: Kha là Product Owner, em là Scrum Master; Tú, Dung, Kiều và em là Developers. Backlog: 12 use case xếp theo phụ thuộc. Sprint: 6 Sprint trong 60 ngày làm việc, từ 01/01/2027 tới 25/03/2027. Daily: Jira mỗi ngày, Meet 15 phút thứ 2, 4, 6. DoD: 4 cổng, có test tranh chỗ cuối và test tải 2.000 người. Review: Ban QLKTX xem khóa giường, chia tiền điện nước, VietQR. Retro và minh bạch: 2.400 giờ, 412,25 triệu, cộng dồn theo Sprint.",
+"Dòng cuối là phần không thuộc Scrum: WBS 44 hạng mục, Gantt 60 ngày, BAC 412,25 triệu, giữ từ cách lập kế hoạch truyền thống để khóa hạn và tiền. Đây đúng là cách làm lai đã chọn ở slide 5."
+],
+"n": "Giờ em quay lại câu hỏi ở đầu bài.",
+"d": "Bảng nối khái niệm Phần 1 (slide 3, 4) với số liệu Phần 2 (slide 6 đến 11). Ngày 01/01/2027 và 25/03/2027 là đầu và cuối dòng thời gian ở slide 8."
+},
+{
+"t": "22:00-25:00",
+"y": "Một câu để nhớ: Scrum để sai thì sai sớm, kế hoạch truyền thống để giữ hạn và tiền.",
+"s": [
+"Quay lại câu hỏi ở đầu bài: làm sao phát hiện sai sớm mà vẫn giữ hạn và tiền. Nhóm chọn Scrum vì yêu cầu ký túc xá còn đổi và rủi ro kỹ thuật cần thử sớm; giữ WBS và BAC vì hạn và tiền cố định. Bốn chốt: 12 use case xếp theo phụ thuộc, Sprint 6 chừa cho UAT và bàn giao; 60 ngày, 6 mốc, mỗi người đúng 40 giờ một tuần; khóa giường, BR-05, BR-15 qua 4 cổng DoD; 2.400 giờ, 412,25 triệu, khớp UCP 399,15 triệu.",
+"Về trải nghiệm chạy Scrum. Thuận lợi: chỉnh được chỉ tiêu, bảng giá, quy tắc ưu tiên ngay sau mỗi Review; tiến độ hiện rõ trên Jira; lỗi tích hợp lộ ra trong từng Sprint; nhóm 5 người quyết định nhanh. Thách thức: áp lực bàn giao mỗi 2 tuần, nhóm chia story vừa sức, 1 đến 3 use case mỗi Sprint; một người kiêm nhiều vai, nhóm chuẩn hóa OpenAPI và CSDL từ Sprint 1, Dev và QA review chéo; nguy cơ phình phạm vi, Product Owner giữ Backlog trong 12 use case; phối hợp từ xa, nhóm cố định họp 15 phút thứ 2, 4, 6.",
+"Em xin cảm ơn thầy và các bạn đã lắng nghe. Em xin nhận câu hỏi."
+],
+"n": "",
+"d": "Câu hỏi hay gặp nằm trong file 08_Kich_ban_Chi_tiet_v6_Nhom4.md và trong mục 'Nếu bị hỏi' của từng slide ở bản hướng dẫn."
+}
+]
+</script>
+
+<script src="lib/motion.js"></script>
+<script>
+/* ---------- tiện ích ---------- */
+const NS='http://www.w3.org/2000/svg';
+function E(p,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p&&p.appendChild(e);return e}
+function G(p,s,a={}){const g=E(p,'g',a);if(s!=null)g.dataset.s=s;return g}
+function setLen(root){root.querySelectorAll('.draw').forEach(p=>p.style.setProperty('--len',Math.ceil(p.getTotalLength())+1))}
+const C={ink:'#1B1A17',mute:'#6B665C',line:'#D9D2C3',risk:'#C2522B',ok:'#0E7C5A',soft:'#ECE6D8',riskS:'#EFD9CC',okS:'#D3E3DB',bg:'#F5F1E8'};
+
+/* ---------- S6: use case + đội ---------- */
+(function(){const mt=[['MT1','Nền tảng, an toàn','UC 01, 02','S1'],['MT2','Lưu trú, hợp đồng','UC 03 đến 07','S2-S4'],['MT3','Tài chính, VietQR','UC 08, 09','S5'],['MT4','CSVC, kỷ luật, báo cáo','UC 10 đến 12','S6']];
+  document.getElementById('mtTable').innerHTML=mt.map(([a,b,c,d])=>`<tr><td style="color:${C.ink};font-weight:700;width:60px">${a}</td><td>${b}</td><td style="color:${C.mute};text-align:left;width:130px;font-weight:400">${c}</td><td style="width:92px;white-space:nowrap">${d}</td></tr>`).join('');
+  const s=document.getElementById('teamSvg');const cx=250,cy=165;
+  E(s,'circle',{cx,cy,r:150,fill:C.okS});E(s,'text',{x:cx,y:44,'text-anchor':'middle','font-size':15,'font-weight':700,class:'g'},'ĐỘI SCRUM · 5 NGƯỜI');
+  const mem=[['PO','Võ Quốc Kha',cx,100],['SM + BE','Huỳnh Đăng Khoa',cx-70,170],['BE, CSDL','Trần Ngọc Tú',cx+72,170],['FE','Phan Sảo Dung',cx-78,240],['QA','Bùi Thị Diễm Kiều',cx+82,240]];
+  mem.forEach(([r,n,x,y])=>{E(s,'text',{x,y,'text-anchor':'middle','font-size':16,'font-weight':700},r);E(s,'text',{x,y:y+19,'text-anchor':'middle','font-size':15.5,class:'m'},n)});
+  const st=['Quản trị viên','Ban QLKTX','Kế toán','Kỹ thuật','Sinh viên','GVHD'];
+  E(s,'text',{x:520,y:28,'font-size':15,'font-weight':700,class:'m'},'NGƯỜI XEM Ở REVIEW');
+  st.forEach((n,i)=>{const y=60+i*46;E(s,'rect',{x:520,y:y-22,width:200,height:34,fill:'none',stroke:C.ink,'stroke-width':1.2});E(s,'text',{x:534,y:y,'font-size':16},n);
+    E(s,'path',{d:`M518 ${y-5} L${cx+132} ${cy}`,stroke:C.line,'stroke-width':1.2,fill:'none'})})})();
+
+/* ---------- S8: dòng thời gian và Gantt theo người (WBS mới, 60 ngày làm việc) ---------- */
+(function(){const s=document.getElementById('tlSvg');const d=['14/01','28/01','11/02','25/02','11/03','25/03'];const X=i=>40+i*226;
+  E(s,'line',{x1:20,x2:1404,y1:40,y2:40,stroke:C.ink,'stroke-width':2});E(s,'text',{x:20,y:24,'font-size':15,class:'m'},'01/01/2027');
+  d.forEach((t,i)=>{const x=X(i+1);E(s,'rect',{x:X(i)+6,y:30,width:214,height:20,fill:i==4?C.riskS:C.soft});E(s,'text',{x:X(i)+16,y:45,'font-size':15,'font-weight':600},'Sprint '+(i+1));
+    E(s,'path',{d:`M${x} 30 l10 10 l-10 10 l-10 -10z`,fill:C.ink});E(s,'text',{x,y:78,'text-anchor':'middle','font-size':15,'font-weight':600},t)});
+  E(s,'text',{x:1404,y:24,'font-size':15,class:'m','text-anchor':'end'},'60 ngày làm việc · 44 hạng mục WBS');
+  const g=document.getElementById('ganttSvg');const B=[[0, 0, 4, "1.1"], [0, 4, 6, "1.2"], [1, 0, 4, "1.3"], [1, 4, 6, "1.4"], [2, 0, 4, "1.5"], [2, 4, 6, "1.6"], [3, 0, 10, "1.7"], [4, 0, 10, "1.8"], [0, 10, 10, "2.1"], [1, 10, 10, "2.2"], [2, 10, 10, "2.3"], [3, 10, 10, "2.4"], [4, 10, 10, "2.5"], [0, 20, 10, "3.1"], [1, 20, 10, "3.2"], [2, 20, 10, "3.3"], [3, 20, 10, "3.4"], [4, 20, 10, "3.5"], [0, 30, 10, "4.1"], [1, 30, 10, "4.2"], [2, 30, 10, "4.3"], [3, 30, 10, "4.4"], [4, 30, 10, "4.5"], [0, 40, 10, "5.1"], [1, 40, 10, "5.2"], [2, 40, 10, "5.3"], [3, 40, 10, "5.4"], [4, 40, 10, "5.5"], [0, 50, 5, "6.1"], [0, 55, 5, "6.2"], [1, 50, 5, "6.3"], [1, 55, 5, "6.4"], [2, 50, 5, "6.5"], [2, 55, 5, "6.6"], [3, 50, 6, "6.7"], [3, 56, 4, "6.8"], [4, 50, 6, "6.9"], [4, 56, 4, "6.10"]],PP=['PO · Kha','SM, BE · Khoa','BE · Tú','FE · Dung','QA · Kiều'],GX=d=>160+d*12,GY=i=>44+i*68;
+  const band=E(g,'g',{});band.dataset.s='2';E(band,'rect',{x:GX(40),y:28,width:120,height:5*68,fill:C.riskS});
+  for(let w=0;w<=12;w++){E(g,'line',{x1:GX(w*5),x2:GX(w*5),y1:28,y2:28+5*68,stroke:C.line});if(w<12)E(g,'text',{x:GX(w*5+2.5),y:20,'text-anchor':'middle','font-size':15,class:'m'},'T'+(w+1))}
+  PP.forEach((n,i)=>E(g,'text',{x:0,y:GY(i)+24,'font-size':16,'font-weight':600},n));
+  B.forEach(([r,d0,n,c])=>{E(g,'rect',{x:GX(d0)+1.5,y:GY(r),width:n*12-3,height:36,rx:3,fill:C.ink});if(n>=4)E(g,'text',{x:GX(d0)+n*6,y:GY(r)+23,'text-anchor':'middle','font-size':15,'font-weight':600,style:'fill:#fff'},c)});
+  E(g,'text',{x:0,y:400,'font-size':15,class:'m'},'Mỗi thanh là một việc trong WBS, ghi mã; mỗi người một việc tại một thời điểm, không chồng nhau.');
+  E(g,'text',{x:0,y:424,'font-size':15,class:'m'},'Lịch Thứ 2 đến Thứ 6, chưa trừ ngày lễ.')})();
+
+/* ========== Hoạt ảnh v6: Motion (motion.dev) tween vài biến trạng thái S; hình vẽ là hàm thuần của S ==========
+   Mỗi slide khai báo các bước: bước k = danh sách [biến, đích, giây] chạy nối tiếp ('wait' = dừng giữ hình).
+   Bấm tới: Motion chạy từng biến. Lùi, xuất PDF, giảm chuyển động: gán thẳng trạng thái cuối của bước.
+   Sơ đồ theo skill diagram-design (đường gấp khúc vuông góc, nhãn có nền che, tối đa 2 điểm nhấn màu),
+   biểu đồ theo skill dataviz (một trục, nhãn trực tiếp, nét mảnh, bảng màu đã chạy validate_palette). */
+const M=window.Motion,RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),ez=k=>1-Math.pow(1-cl(k),3);
+const ANIM={};
+function scene(S,steps,draw){const S0={...S};let gen=0,ctl=null;
+  const at=k=>{const o={...S0};for(let i=0;i<=k&&i<steps.length;i++)for(const [key,to] of steps[i])if(key!=='wait')o[key]=to;return o};
+  draw();
+  return function(step,fwd){gen++;if(ctl){ctl.stop();ctl=null}
+    if(!fwd||RMQ){Object.assign(S,at(step));draw();return}
+    Object.assign(S,step?at(step-1):S0);draw();const my=gen;
+    (async()=>{for(const [key,to,dur] of steps[step]||[]){if(my!==gen)return;
+      if(key==='wait'){await new Promise(r=>setTimeout(r,dur*1000));continue}
+      ctl=M.animate(S[key],to,{duration:dur,ease:'linear',onUpdate:v=>{if(my===gen){S[key]=v;draw()}}});await ctl}})()}}
+function arrowDef(svg,id,col){const d=E(svg,'defs',{});const m=E(d,'marker',{id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:8,markerHeight:8,orient:'auto-start-reverse'});E(m,'path',{d:'M0 0L10 5L0 10z',fill:col})}
+/* đường gấp khúc vuông góc, góc bo r */
+function orth(pts,r=8){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const [x0,y0]=pts[i-1],[x,y]=pts[i],[x2,y2]=pts[i+1];
+  const d1=Math.hypot(x-x0,y-y0),d2=Math.hypot(x2-x,y2-y),q=Math.min(r,d1/2,d2/2);d+=` L${x-(x-x0)/d1*q} ${y-(y-y0)/d1*q} Q${x} ${y} ${x+(x2-x)/d2*q} ${y+(y2-y)/d2*q}`}
+  const l=pts[pts.length-1];return d+` L${l[0]} ${l[1]}`}
+/* nét vẽ dần: pathLength=1 nên dashoffset = 1 - tiến độ */
+function drawable(p){p.setAttribute('pathLength',1);p.style.strokeDasharray='1 1';p.style.strokeDashoffset=1;return p}
+const reveal=(p,k)=>{p.style.strokeDashoffset=1-cl(k)};
+/* nhãn có nền che (rộng ước theo số ký tự vì slide ẩn chưa đo được) */
+function tag(p,x,y,txt,a={}){const fs=a['font-size']||15,w=txt.length*fs*.6+12,an=a['text-anchor']||'middle',x0=an==='middle'?x-w/2:an==='end'?x-w+6:x-6;
+  const g=E(p,'g',{});E(g,'rect',{x:x0,y:y-fs,width:w,height:fs+8,fill:C.bg});E(g,'text',{x,y,'font-size':fs,'text-anchor':an,...a},txt);return g}
+/* cột bo 4px ở đầu dữ liệu, đáy vuông trên trục */
+function rbar(x,y,w,h,r=4){if(h<=.5)return `M${x} ${y+h}`;const q=Math.min(r,h,w/2);return `M${x} ${y+h}V${y+q}Q${x} ${y} ${x+q} ${y}H${x+w-q}Q${x+w} ${y} ${x+w} ${y+q}V${y+h}Z`}
+
+/* ---------- S2: thác nước, lỗi trôi theo bậc thang từ tuần 1 tới tuần 11 ---------- */
+ANIM.s2=(function(){const s=document.getElementById('wfSvg');s.innerHTML='';arrowDef(s,'ah2',C.risk);const S={ph:0,bug:0,hit:0};
+  const X0=170,W=100,X=w=>X0+w*W,TOP=i=>64+i*92,PY=i=>TOP(i)+48;
+  for(let w=0;w<=12;w++){E(s,'line',{x1:X(w),x2:X(w),y1:60,y2:412,stroke:C.line});if(w<12)E(s,'text',{x:X(w)+W/2,y:440,'text-anchor':'middle','font-size':15,class:'m'},'T'+(w+1))}
+  E(s,'text',{x:0,y:TOP(0)+28,'font-size':16,class:'m'},'người dùng');E(s,'text',{x:0,y:TOP(0)+48,'font-size':16,class:'m'},'gặp ở đây');
+  E(s,'text',{x:0,y:TOP(3)+38,'font-size':16,class:'m'},'và ở đây');
+  const PH=[['Khảo sát',0,2],['Thiết kế',2,2],['Viết code',4,5],['Kiểm thử',9,3]];
+  const ph=PH.map(([n,a,d],i)=>{const g=E(s,'g',{});E(g,'rect',{x:X(a)+4,y:TOP(i),width:d*W-8,height:64,rx:4,fill:C.soft,stroke:C.line});
+    E(g,'text',{x:X(a)+16,y:TOP(i)+27,'font-size':19,'font-weight':600},n);E(g,'text',{x:X(a+d)-14,y:TOP(i)+27,'text-anchor':'end','font-size':15,class:'m'},'T'+(a+1)+'-'+(a+d));return g});
+  const trail=drawable(E(s,'path',{d:orth([[X(1),PY(0)],[X(2),PY(0)],[X(2),PY(1)],[X(4),PY(1)],[X(4),PY(2)],[X(9),PY(2)],[X(9),PY(3)],[X(10.5),PY(3)]]),fill:'none',stroke:C.risk,'stroke-width':2.5})),L=trail.getTotalLength();
+  const bugL=E(s,'text',{x:X(1),y:TOP(0)-12,'text-anchor':'middle','font-size':16,'font-weight':700,class:'r'},'hiểu sai BR-05');
+  const head=E(s,'text',{x:1424,y:30,'text-anchor':'end','font-size':22,'font-weight':700,class:'r'},'');
+  const mid=E(s,'text',{x:X(6.5),y:TOP(3)+28,'text-anchor':'middle','font-size':16,class:'r'},'lỗi đi theo tài liệu, không ai thấy');
+  const back=E(s,'path',{d:`M${X(10.5)} ${PY(3)-22} V334 Q${X(10.5)} 326 ${X(10.5)-8} 326 H${X(9)+6} A6 6 0 0 0 ${X(9)-6} 326 H${X(3)+8} Q${X(3)} 326 ${X(3)} 318 V${TOP(1)+70}`,fill:'none',stroke:C.risk,'stroke-width':2.5,'stroke-dasharray':'5 4','marker-end':'url(#ah2)'});
+  const backT=E(s,'g',{});E(backT,'text',{x:X(3)-12,y:286,'text-anchor':'end','font-size':15,'font-weight':700,class:'r'},'QUAY LẠI SỬA');E(backT,'text',{x:X(3)-12,y:306,'text-anchor':'end','font-size':15,class:'m'},'thiết kế, code, test');
+  const hit=E(s,'g',{});E(hit,'circle',{cx:X(10.5),cy:PY(3),r:22,fill:C.bg,stroke:C.risk,'stroke-width':3});E(hit,'circle',{cx:X(10.5),cy:PY(3),r:9,fill:C.risk});
+  const bug=E(s,'circle',{r:9,fill:C.risk,stroke:C.bg,'stroke-width':2});
+  function draw(){ph.forEach((g,i)=>{const k=ez(seg(S.ph,i*.2,i*.2+.4));g.setAttribute('opacity',k);g.setAttribute('transform',`translate(0 ${(k-1)*8})`)});
+    const on=S.bug>0;reveal(trail,S.bug);const p=trail.getPointAtLength(L*S.bug);bug.setAttribute('cx',p.x);bug.setAttribute('cy',p.y);
+    bug.setAttribute('opacity',on&&S.hit<=0?1:0);bugL.setAttribute('opacity',on?1:0);mid.setAttribute('opacity',seg(S.bug,.55,.7));
+    head.setAttribute('opacity',on?1:0);head.textContent=S.hit>0?'Tuần 11: lỗi lộ ra, còn khoảng 1 tuần để sửa':'Tuần '+cl(Math.floor((p.x-X0)/W)+1,1,12);
+    hit.setAttribute('opacity',ez(seg(S.hit,0,.3)));back.setAttribute('opacity',seg(S.hit,.3,.6));backT.setAttribute('opacity',seg(S.hit,.5,.8))}
+  return {go:scene(S,[[['ph',1,2.2]],[['bug',1,5]],[['hit',1,2]]],draw)}})();
+
+/* ---------- S5: hai làn trên cùng trục 12 tuần, cùng một lỗi; bước 4 là đồ thị rủi ro ---------- */
+ANIM.s5=(function(){const s=document.getElementById('cmpSvg');s.innerHTML='';const S={b:0,w:0,g:0,risk:0};
+  const X=w=>140+w*58,YA=96,TA=196,YB=352,TB=424;
+  for(let w=0;w<=12;w++){E(s,'line',{x1:X(w),x2:X(w),y1:56,y2:532,stroke:C.line});if(w<12)E(s,'text',{x:X(w+.5),y:558,'text-anchor':'middle','font-size':15,class:'m'},'T'+(w+1))}
+  E(s,'line',{x1:0,x2:840,y1:318,y2:318,stroke:C.line});
+  const lane=(y,t,c)=>{const g=E(s,'g',{});E(g,'rect',{x:0,y:y+12,width:10,height:24,fill:c});E(g,'text',{x:18,y:y+31,'font-size':19,'font-weight':700,'font-family':'Lora'},t);return g};
+  const tA=lane(YA,'Thác nước',C.risk),tB=lane(YB,'Scrum',C.ok);
+  const PH=[['Khảo sát',0,2],['Thiết kế',2,4],['Viết code',4,9],['Kiểm thử',9,12]];
+  const phs=PH.map(([n,a,b])=>{const g=E(s,'g',{});const r=E(g,'rect',{x:X(a)+3,y:YA,width:(b-a)*58-6,height:48,rx:4,fill:C.soft,stroke:C.line});E(g,'text',{x:X(a)+10,y:YA+30,'font-size':16,'font-weight':600},n);return {g,r,a,b}});
+  const trA=E(s,'line',{x1:X(.5),x2:X(10.5),y1:TA,y2:TA,stroke:C.mute,'stroke-width':1.5,'stroke-dasharray':'3 5'});
+  const sleep=E(s,'text',{x:X(6),y:TA+32,'text-anchor':'middle','font-size':15,class:'r'},'lỗi nằm im trong tài liệu');
+  const spr=[...Array(6)].map((_,i)=>{const g=E(s,'g',{});const r=E(g,'rect',{x:X(2*i)+3,y:YB,width:110,height:48,rx:4,fill:C.soft,stroke:C.line});E(g,'text',{x:X(2*i)+10,y:YB+30,'font-size':15,'font-weight':600},'Sprint '+(i+1));return {g,r}});
+  const trB=E(s,'line',{x1:X(.5),x2:X(2),y1:TB,y2:TB,stroke:C.mute,'stroke-width':1.5,'stroke-dasharray':'3 5'});
+  const gates=[...Array(6)].map((_,i)=>E(s,'rect',{x:X(2*i+2)-7,y:TB-7,width:14,height:14,fill:C.bg,stroke:C.ink,'stroke-width':1.5,transform:`rotate(45 ${X(2*i+2)} ${TB})`}));
+  const legend=E(s,'g',{});E(legend,'rect',{x:0,y:578,width:10,height:10,fill:C.bg,stroke:C.ink,'stroke-width':1.5,transform:'rotate(45 5 583)'});E(legend,'text',{x:20,y:588,'font-size':15,class:'m'},'Review cuối mỗi Sprint, Ban QLKTX xem bản chạy được');
+  E(legend,'circle',{cx:478,cy:583,r:7,fill:C.risk});E(legend,'text',{x:492,y:588,'font-size':15,class:'m'},'cùng một lỗi hiểu sai BR-05');
+  const ph=E(s,'line',{y1:44,y2:536,stroke:C.ink,'stroke-width':1.5}),phT=E(s,'text',{y:34,'text-anchor':'middle','font-size':17,'font-weight':700},'');
+  const ringA=E(s,'circle',{cx:X(10.5),cy:TA,r:17,fill:'none',stroke:C.risk,'stroke-width':2.5});
+  const mA=E(s,'circle',{r:8,fill:C.risk,stroke:C.bg,'stroke-width':2}),mB=E(s,'circle',{r:8,fill:C.risk,stroke:C.bg,'stroke-width':2});
+  const cA=E(s,'text',{x:840,y:YA-14,'text-anchor':'end','font-size':16,'font-weight':700,class:'r'},'T11: tới kiểm thử mới thấy lỗi');
+  const cB=E(s,'text',{x:X(.2),y:TB+50,'font-size':16,'font-weight':700,class:'g'},'T2: Review thấy lỗi, sửa ở Sprint 2');
+  const gap=E(s,'g',{});E(gap,'path',{d:`M${X(2)} 278 V288 H${X(10.5)} V278`,fill:'none',stroke:C.risk,'stroke-width':2});tag(gap,X(6.25),276,'lỗi nằm im gần 9 tuần',{'font-size':16,'font-weight':700,class:'r'});
+  /* đồ thị rủi ro (bước 4) */
+  const rs=document.getElementById('riskSvg');rs.innerHTML='';const RX=w=>60+w*64,RY=v=>460-v*3.9;
+  for(let w=0;w<=12;w++){E(rs,'line',{x1:RX(w),x2:RX(w),y1:40,y2:460,stroke:C.line});if(w)E(rs,'text',{x:RX(w),y:488,'text-anchor':'middle','font-size':15,class:'m'},'T'+w)}
+  E(rs,'line',{x1:RX(0),x2:RX(12),y1:460,y2:460,stroke:C.ink,'stroke-width':1.5});
+  E(rs,'text',{x:0,y:24,'font-size':16,class:'m'},'Rủi ro chưa lộ (mô phỏng định tính)');
+  const RP=a=>a.map((v,i)=>(i?'L':'M')+RX(i)+' '+RY(v)).join(' ');
+  const r1=drawable(E(rs,'path',{d:RP([10,14,20,28,36,46,56,66,78,92,100,60,30]),fill:'none',stroke:C.risk,'stroke-width':2.5,'stroke-linejoin':'round'}));
+  const r2=drawable(E(rs,'path',{d:RP([10,30,12,32,14,30,12,26,10,20,8,14,4]),fill:'none',stroke:C.ok,'stroke-width':2.5,'stroke-linejoin':'round'}));
+  const pk=E(rs,'circle',{cx:RX(10),cy:RY(100),r:5,fill:C.risk});
+  const rt1=E(rs,'text',{x:RX(10)-12,y:RY(100)-12,'text-anchor':'end','font-size':18,'font-weight':700,class:'r'},'Thác nước: dồn tới lúc kiểm thử');
+  const rt2=E(rs,'text',{x:RX(2),y:452,'font-size':18,'font-weight':700,class:'g'},'Scrum: rủi ro bị cắt sau mỗi Review');
+  const src4=E(rs,'text',{x:0,y:528,'font-size':15,class:'m'},'Theo ý của Barry Boehm: lỗi phát hiện càng muộn thì sửa càng tốn. Hình minh họa, không phải số đo của dự án.');
+  function draw(){const w=S.w,st=w>.001,b=S.b;
+    [tA,tB].forEach(g=>g.setAttribute('opacity',ez(seg(b,0,.3))));
+    phs.forEach((p,i)=>{const k=ez(seg(b,.1+i*.1,.4+i*.1));p.g.setAttribute('opacity',k);p.g.setAttribute('transform',`translate(0 ${(k-1)*8})`);
+      p.r.setAttribute('fill',i===3&&w>=10.5?C.riskS:st&&w>=p.a&&w<p.b?'#E8DFCF':C.soft)});
+    spr.forEach((p,i)=>{const k=ez(seg(b,.2+i*.08,.5+i*.08));p.g.setAttribute('opacity',k);p.g.setAttribute('transform',`translate(0 ${(k-1)*8})`);p.r.setAttribute('fill',w>=2*i+2?C.okS:C.soft)});
+    gates.forEach((g,i)=>{g.setAttribute('opacity',ez(seg(b,.6+i*.06,.75+i*.06)));g.setAttribute('fill',w>=2*i+2?C.ok:C.bg)});
+    legend.setAttribute('opacity',seg(b,.8,1));trA.setAttribute('opacity',st?1:0);trB.setAttribute('opacity',st?1:0);
+    ph.setAttribute('opacity',st&&w<12?1:0);ph.setAttribute('x1',X(w));ph.setAttribute('x2',X(w));phT.setAttribute('x',cl(X(w),170,800));phT.setAttribute('opacity',st&&w<12?1:0);phT.textContent='Tuần '+Math.max(1,Math.ceil(w));
+    const fa=w>=10.5;mA.setAttribute('opacity',st?(fa?1:.45):0);mA.setAttribute('cx',X(cl(w,.5,10.5)));mA.setAttribute('cy',TA);
+    sleep.setAttribute('opacity',seg(w,2.5,3.5));ringA.setAttribute('opacity',fa?1:0);cA.setAttribute('opacity',fa?1:0);
+    mB.setAttribute('opacity',st?1:0);mB.setAttribute('cx',X(cl(w,.5,2)));mB.setAttribute('cy',TB);mB.setAttribute('fill',w>=2?C.ok:C.risk);cB.setAttribute('opacity',w>=2?1:0);
+    gap.setAttribute('opacity',S.g);
+    const rk=S.risk;s.style.opacity=1-ez(seg(rk,0,.3));rs.style.visibility=rk>0?'visible':'hidden';rs.style.opacity=seg(rk,0,.2);
+    reveal(r1,ez(seg(rk,.1,.75)));reveal(r2,ez(seg(rk,.25,.9)));pk.setAttribute('opacity',seg(rk,.7,.75));rt1.setAttribute('opacity',seg(rk,.75,.9));rt2.setAttribute('opacity',seg(rk,.85,1));src4.setAttribute('opacity',seg(rk,.85,1))}
+  return {go:scene(S,[[['b',1,1.6]],[['w',2,1.6],['wait',0,1.2],['w',12,7],['g',1,.8]],[],[],[['risk',1,2.8]]],draw)}})();
+
+/* ---------- S9: sơ đồ tuần tự, hai sinh viên cùng đặt giường A101-G3, không khóa và có khóa dòng ---------- */
+ANIM.s9=(function(){const s=document.getElementById('seqSvg');s.innerHTML='';arrowDef(s,'ah9',C.ink);arrowDef(s,'ah9r',C.risk);const S={b:0,a:0,k:0};
+  const LX=[110,430,750],modeEl=document.getElementById('lockMode');
+  const hdr=E(s,'g',{});[['Sinh viên 1',C.bg],['Giường A101-G3',C.soft],['Sinh viên 2',C.bg]].forEach(([n,f],i)=>{E(hdr,'rect',{x:LX[i]-90,y:0,width:180,height:52,rx:6,fill:f,stroke:C.ink,'stroke-width':1.5});
+    E(hdr,'text',{x:LX[i],y:32,'text-anchor':'middle','font-size':17,'font-weight':700},n);E(hdr,'line',{x1:LX[i],x2:LX[i],y1:104,y2:548,stroke:C.mute,'stroke-dasharray':'4 4'})});
+  E(hdr,'text',{x:430,y:590,'text-anchor':'middle','font-size':15,class:'m'},'Sinh viên 1 và 2: hai trong 2.000 người vào hệ thống cùng lúc');
+  const chipR=E(hdr,'rect',{x:330,y:62,width:200,height:32,rx:4,fill:C.bg,stroke:C.line}),chipT=E(hdr,'text',{x:430,y:84,'text-anchor':'middle','font-size':15,'font-weight':700},'');
+  /* một thông điệp: mũi tên ngang + nhãn có nền che, [k0,k1] là cửa sổ tiến độ */
+  function msg(p,x1,x2,y,lbl,k0,k1,o={}){const g=E(p,'g',{});const ln=E(g,'path',{d:`M${x1} ${y} H${x2}`,fill:'none',stroke:o.c||C.ink,'stroke-width':2,'stroke-dasharray':o.dash?'6 5':null});
+    if(!o.dash)drawable(ln);const t=tag(g,(x1+x2)/2,y-10,lbl,{'font-size':15,'font-weight':700,class:o.c===C.risk?'r':''});return {g,ln,t,k0,k1,dash:o.dash,mk:o.c===C.risk?'ah9r':'ah9'}}
+  const show=(m,p)=>{const k=seg(p,m.k0,m.k1);m.g.setAttribute('opacity',k>0?1:0);if(!m.dash)reveal(m.ln,k);else m.ln.setAttribute('opacity',k);
+    m.ln.setAttribute('marker-end',k>=.98?`url(#${m.mk})`:'');m.t.setAttribute('opacity',seg(k,.5,1))};
+  /* không khóa */
+  const gA=E(s,'g',{});
+  const A=[msg(gA,LX[0],LX[1]-4,150,'ĐỌC DÒNG',0,.15),msg(gA,LX[2],LX[1]+4,150,'ĐỌC DÒNG',0,.15),
+    msg(gA,LX[1]-4,LX[0]+4,210,'TRỐNG',.25,.38,{dash:1}),msg(gA,LX[1]+4,LX[2]-4,210,'TRỐNG',.25,.38,{dash:1}),
+    msg(gA,LX[0],LX[1]-4,290,'GHI HỢP ĐỒNG',.5,.65,{c:C.risk}),msg(gA,LX[2],LX[1]+4,290,'GHI HỢP ĐỒNG',.5,.65,{c:C.risk})];
+  const resA=E(gA,'g',{});E(resA,'rect',{x:300,y:336,width:260,height:44,rx:6,fill:C.riskS,stroke:C.risk,'stroke-width':1.5});E(resA,'text',{x:430,y:364,'text-anchor':'middle','font-size':16,'font-weight':700,class:'r'},'1 giường, 2 hợp đồng');
+  /* có khóa dòng */
+  const gB=E(s,'g',{});
+  const lock=E(gB,'rect',{x:424,y:150,width:12,height:0,fill:C.ok});const lockT=E(gB,'text',{x:412,y:206,'text-anchor':'end','font-size':15,'font-weight':700,class:'g'},'SV1 giữ khóa');
+  const waitR=E(gB,'rect',{x:744,y:190,width:12,height:170,fill:'none',stroke:C.risk,'stroke-width':1.5,'stroke-dasharray':'4 3'});const waitT=E(gB,'text',{x:768,y:280,'font-size':15,'font-weight':700,class:'r'},'SV2 chờ…');
+  const B=[msg(gB,LX[0],LX[1]-8,150,'KHÓA DÒNG',0,.1),msg(gB,LX[2],LX[1]+10,190,'KHÓA DÒNG',.15,.25),msg(gB,LX[0],LX[1]-8,250,'GHI HỢP ĐỒNG',.35,.45),
+    msg(gB,LX[0],LX[1]-8,310,'COMMIT',.5,.6),msg(gB,LX[1]+4,LX[2]-8,400,'ĐÃ ĐẶT',.68,.78,{dash:1})];
+  const resB=E(gB,'g',{});E(resB,'rect',{x:650,y:436,width:200,height:44,rx:6,fill:C.bg,stroke:C.line});E(resB,'text',{x:750,y:464,'text-anchor':'middle','font-size':16,'font-weight':700},'chọn giường khác');
+  function draw(){hdr.setAttribute('opacity',ez(S.b));hdr.setAttribute('transform',`translate(0 ${(ez(S.b)-1)*8})`);
+    let st='TRỐNG',sc=C.mute,mode='';
+    gA.setAttribute('opacity',S.k>0?1-ez(seg(S.k,0,.08)):S.a>0?1:0);A.forEach(m=>show(m,S.a));resA.setAttribute('opacity',seg(S.a,.75,.9));
+    if(S.a>=.6&&S.k<=0){st='2 HỢP ĐỒNG';sc=C.risk}if(S.a>0)mode='<span style="color:'+C.risk+'">Không khóa: cả hai đều đọc thấy trống</span>';
+    const p=seg(S.k,.08,1);gB.setAttribute('opacity',S.k>0?1:0);B.forEach(m=>show(m,p));
+    lock.setAttribute('height',S.k>0?210*ez(seg(p,.05,.62)):0);lockT.setAttribute('opacity',seg(p,.08,.15));
+    const wt=p>=.22;waitR.setAttribute('opacity',wt?1:0);waitT.setAttribute('opacity',wt?1:0);resB.setAttribute('opacity',seg(p,.85,.95));
+    if(S.k>0){mode='<span style="color:'+C.ok+'">Có khóa dòng: người thứ hai phải chờ</span>';st='TRỐNG';sc=C.mute;if(p>=.08){st='ĐANG KHÓA · SV1';sc=C.ok}if(p>=.6){st='ĐÃ ĐẶT · SV1';sc=C.ok}}
+    chipT.textContent=st;chipT.style.fill=sc;chipR.setAttribute('stroke',sc===C.mute?C.line:sc);modeEl.innerHTML=mode}
+  return {go:scene(S,[[['b',1,1.2]],[['a',1,5]],[['k',1,8]],[]],draw)}})();
+
+
+/* ---------- sơ đồ một vòng Scrum đầy đủ, dùng chung cho slide 3 và 4 ----------
+   Product Backlog, Planning, Sprint Backlog, vòng Sprint 10 ngày có Daily, Increment, Review, Retro, rồi vòng sau.
+   lap(u, full): u là tiến độ của chấm đỏ trong một vòng (0..1); full = đã chạy xong, vòng tô kín. */
+function flowDiagram(s,id){s.innerHTML='';const A1='ah'+id,A2='ah'+id+'g';arrowDef(s,A1,C.ink);arrowDef(s,A2,C.ok);
+  const cx=540,cy=186,R=84,CIR=2*Math.PI*R,root=E(s,'g',{});
+  const box=(x,y,w,h,rx)=>E(root,'rect',{x,y,width:w,height:h,rx,fill:C.bg,stroke:C.ink,'stroke-width':1.5});
+  const doc=(x,y,w,h,n)=>{const r=box(x,y,w,h,2);for(let i=0;i<n;i++)E(root,'rect',{x:x+12,y:y+16+i*22,width:w-24-(i%3)*18,height:8,fill:C.soft});return r};
+  const lbl=(x,y,t,a={})=>E(root,'text',{x,y,'font-size':16,'font-weight':700,...a},t);
+  const sub=(x,y,t)=>E(root,'text',{x,y,'text-anchor':'middle','font-size':15,class:'m'},t);
+  const nPB=doc(0,96,130,190,8);lbl(0,310,'Product Backlog');const pbT=E(root,'text',{x:0,y:332,'font-size':15,class:'m'},'');
+  const nPL=box(160,168,110,36,18);lbl(215,192,'Planning',{'text-anchor':'middle'});sub(215,158,'chọn việc · 2 giờ');
+  const nSB=doc(300,128,100,116,4);lbl(350,116,'Sprint Backlog',{'text-anchor':'middle'});
+  E(root,'circle',{cx,cy,r:R,fill:'none',stroke:C.line,'stroke-width':8});
+  const arc=E(root,'circle',{cx,cy,r:R,fill:'none',stroke:C.ok,'stroke-width':8,'stroke-dasharray':CIR,'stroke-dashoffset':CIR,transform:`rotate(180 ${cx} ${cy})`});
+  const sprT=E(root,'text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':26,'font-weight':700,'font-family':'Lora'},'Sprint');
+  const dayT=E(root,'text',{x:cx,y:cy+20,'text-anchor':'middle','font-size':15,class:'m'},'2 tuần');
+  const dC=E(root,'circle',{cx,cy:52,r:15,fill:C.bg,stroke:C.ink,'stroke-width':1.5});
+  lbl(cx+24,50,'Daily Scrum');E(root,'text',{x:cx+24,y:68,'font-size':15,class:'m'},'15 phút');
+  const nIN=box(678,158,124,58,2);lbl(740,182,'Increment',{'text-anchor':'middle'});sub(740,202,'bản chạy được');
+  const nRV=box(690,296,110,36,18);lbl(745,320,'Review',{'text-anchor':'middle'});sub(745,352,'người dùng xem · 1,5 giờ');
+  const nRT=box(470,296,140,36,18);lbl(540,320,'Retrospective',{'text-anchor':'middle'});sub(540,352,'nhóm nhìn lại · 1 giờ');
+  const ar=(d,o={})=>E(root,'path',{d,fill:'none',stroke:C.ink,'stroke-width':1.5,'marker-end':`url(#${A1})`,...o});
+  ar('M130 186 H156');ar('M270 186 H296');ar('M400 186 H450');ar('M624 186 H674');ar('M740 216 V292');ar('M690 314 H614');
+  ar(orth([[470,314],[215,314],[215,208]]),{'stroke-dasharray':'5 4',stroke:C.mute});tag(root,340,319,'vòng sau',{'font-size':15,class:'m'});
+  const fb=drawable(E(s,'path',{d:orth([[802,186],[860,186],[860,14],[65,14],[65,92]],10),fill:'none',stroke:C.ok,'stroke-width':2}));
+  const fbT=tag(s,460,19,'góp ý của người dùng ở Review quay về Product Backlog',{'font-size':15,'font-weight':700,class:'g'});
+  const showFb=k=>{reveal(fb,ez(k));fb.setAttribute('marker-end',k>=.98?`url(#${A2})`:'');fbT.setAttribute('opacity',seg(k,.7,1))};
+  /* đường đi của chấm đỏ: Backlog, Planning, Sprint Backlog, vòng Sprint (1,5 vòng để ra phía phải), Increment, Review, Retro, về Planning */
+  const RING=`A${R} ${R} 0 0 1 ${cx+R} ${cy} A${R} ${R} 0 0 1 ${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}`;
+  const path=E(s,'path',{d:`M65 186 H456`+RING+`H740 V314 H540 H215 V208`,fill:'none',stroke:'none'}),L=path.getTotalLength(),L1=391,L2=L1+3*Math.PI*R;
+  const dot=E(s,'circle',{r:9,fill:C.risk,stroke:C.bg,'stroke-width':2});
+  const NODES=[nPB,nPL,nSB,nIN,nRV,nRT],HOT=[[0,40],[150,230],[290,410],[L2+40,L2+160],[L2+200,L2+300],[L2+380,L2+520]];
+  function lap(u,full){const l=L*u,run=u>0&&u<1&&!full,p=path.getPointAtLength(l);
+    dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('opacity',run?1:0);
+    const inR=run&&l>=L1&&l<=L2,g=cl((l-L1)/(L2-L1)*1.5); /* g: tiến độ 10 ngày, đủ khi chấm đi hết một vòng; nửa vòng sau chỉ để ra cửa phải */
+    arc.setAttribute('stroke-dashoffset',CIR*(1-(full||u>=1||(run&&l>L2)?1:inR?g:0)));
+    const on=inR&&Math.floor(g*10)%2===0; /* Daily chớp xanh theo từng ngày khi Sprint đang chạy */
+    dC.setAttribute('fill',on?C.ok:C.bg);dC.setAttribute('stroke',inR?C.ok:C.ink);
+    NODES.forEach((n,k)=>{n.setAttribute('fill',run&&l>=HOT[k][0]&&l<=HOT[k][1]?C.okS:C.bg);n.setAttribute('stroke',C.ink)});
+    return {l,run,inR,f:g}}
+  return {root,lap,showFb,pbT,sprT,dayT,L1,L2,nPB,nPL,nSB,nIN,nRV,nRT}}
+
+/* ---------- S4: cùng sơ đồ của slide 3, cùng vị trí; Sprint 1 chạy chậm, 5 Sprint sau chạy nhanh, Increment dồn thành 120 điểm ---------- */
+ANIM.s4=(function(){const s=document.getElementById('loopSvg');const F=flowDiagram(s,3);const SP=[2,2,2,1,2,3],U=25,UCS=['01, 02','03, 07','04, 05','06','08, 09','10, 11, 12'],S={b:0,P:0}; /* số use case mỗi Sprint theo WBS mới */
+  const cum=n=>SP.slice(0,n).reduce((a,b)=>a+b,0);
+  const R=E(s,'g',{}),X0=960;
+  E(R,'text',{x:X0,y:20,'font-size':17,'font-weight':700},'Increment chạy được');const doneT=E(R,'text',{x:X0,y:60,'font-size':30,'font-weight':700,'font-family':'Lora',class:'g'},'');
+  const blocks=SP.map((v,i)=>{const g=E(R,'g',{}),y=395-cum(i+1)*U;E(g,'rect',{x:X0,y,width:150,height:v*U-4,fill:C.ok});
+    E(g,'text',{x:X0+75,y:y+(v*U-4)/2+5,'text-anchor':'middle','font-size':15,'font-weight':600,style:'fill:#fff'},'S'+(i+1)+' · UC '+UCS[i]);return g});
+  E(R,'text',{x:1140,y:326,'font-size':15,class:'m'},'12 tuần của dự án');
+  const cells=[...Array(12)].map((_,w)=>{const x=1140+(w%6)*46,y=w<6?338:368;E(R,'rect',{x,y,width:44,height:26,fill:C.soft});
+    E(R,'text',{x:x+22,y:y+18,'text-anchor':'middle','font-size':15,class:'m'},'T'+(w+1));return E(R,'rect',{x,y,width:44,height:26,fill:C.ok,opacity:0})});
+  function draw(){const k=ez(S.b);[F.root,R].forEach(g=>{g.setAttribute('opacity',k);g.setAttribute('transform',`translate(0 ${(1-k)*16})`)});
+    const P=S.P,st=P>0,done=P>=6,lap=Math.min(Math.floor(P),5),u=done?1:P-lap;
+    const r=F.lap(st?u:0,done),pastInc=r.l>=F.L2+40,pastPl=r.l>=150;
+    let pts=0;blocks.forEach((g,i)=>{const on=done||i<lap||(st&&i===lap&&pastInc);g.setAttribute('opacity',on?1:0);if(on)pts+=SP[i]});
+    doneT.textContent=pts+' / 12 use case';F.pbT.textContent='còn '+(done?0:12-cum(lap+(st&&pastPl?1:0)))+' use case';
+    F.sprT.textContent=done?'6 Sprint':st?'Sprint '+(lap+1):'Sprint';
+    F.dayT.textContent=done?'6 lần bàn giao':!st?'2 tuần':r.inR?'ngày '+Math.max(1,Math.ceil(r.f*10))+' / 10':r.l<F.L1?'Planning':'Review, Retro';
+    const wk=done?12:st?2*lap+(r.inR?(r.f>=.5?1:0):r.l>F.L2?2:0):0;cells.forEach((c,w)=>c.setAttribute('opacity',w<wk?1:0));
+    F.showFb(done||lap>=1?1:st?seg(r.l,F.L2+250,F.L2+450):0)}
+  return {go:scene(S,[[['b',1,1.1]],[['P',1,9]],[['P',6,10]]],draw)}})();
+
+/* ---------- S7: số use case theo Sprint (WBS mới), giờ công đều 400 giờ ---------- */
+ANIM.s7=(function(){const s=document.getElementById('spSvg');s.innerHTML='';const S={ax:0,bars:0,hot:0,hrs:0};
+  const sp=[2,2,2,1,2,3],hr=[400,400,400,400,400,400],uc=['01, 02','03, 07','04, 05','06','08, 09','10, 11, 12'],nm=['Nền tảng, RBAC','Khu nhà, phòng, hồ sơ SV','Đăng ký, xếp phòng','Hợp đồng, lưu trú','Điện nước, thanh toán','CSVC, báo cáo, UAT'];
+  const BW=120,X=i=>120+i*220,Y0=430,H=v=>v*80;
+  const big=E(s,'text',{x:0,y:40,'font-size':54,'font-weight':700,'font-family':'Lora'},'0');E(s,'text',{x:0,y:74,'font-size':16,class:'m'},'use case');
+  E(s,'line',{x1:100,x2:1400,y1:Y0,y2:Y0,stroke:C.ink,'stroke-width':2});
+  const bars=sp.map((v,i)=>{const r=E(s,'path',{fill:C.ink});const t=E(s,'text',{x:X(i)+BW/2,'text-anchor':'middle','font-size':24,'font-weight':700},'');
+    E(s,'text',{x:X(i)+BW/2,y:Y0+28,'text-anchor':'middle','font-size':17,'font-weight':700},'Sprint '+(i+1));E(s,'text',{x:X(i)+BW/2,y:Y0+50,'text-anchor':'middle','font-size':15,class:'m'},nm[i]);E(s,'text',{x:X(i)+BW/2,y:Y0+70,'text-anchor':'middle','font-size':15,class:'m'},'UC '+uc[i]);return {r,t}});
+  const ann=(i,a,b,cls)=>{const g=E(s,'g',{});E(g,'text',{x:X(i)+BW/2,y:Y0-H(sp[i])-70,'text-anchor':'middle','font-size':16,'font-weight':700,class:cls},a);E(g,'text',{x:X(i)+BW/2,y:Y0-H(sp[i])-50,'text-anchor':'middle','font-size':16,class:cls},b);return g};
+  const a1=ann(0,'làm đầu tiên:','mọi thứ dựa vào',''),a3=ann(2,'2.000 người tranh chỗ','còn 3 Sprint để kiểm','r'),a5=ann(4,'tiền thật: VietQR','xong trước Sprint cuối','r');
+  E(s,'line',{x1:100,x2:1400,y1:Y0+88,y2:Y0+88,stroke:C.line});const hl=E(s,'text',{x:0,y:Y0+118,'font-size':16,'font-weight':700,class:'g'},'giờ công');
+  const hrs=hr.map((v,i)=>E(s,'text',{x:X(i)+BW/2,y:Y0+120,'text-anchor':'middle','font-size':20,'font-weight':700},''));
+  function draw(){big.textContent=Math.round(12*ez(S.ax));
+    bars.forEach((b,i)=>{const k=ez(seg(S.bars,i*.1,i*.1+.5)),h=H(sp[i])*k;b.r.setAttribute('d',rbar(X(i),Y0-h,BW,h));
+      b.r.setAttribute('fill',(i===2||i===4)&&S.hot>.4?C.risk:C.ink);b.t.setAttribute('y',Y0-h-12);b.t.textContent=k>0?Math.round(sp[i]*k)+' UC':'';});
+    a1.setAttribute('opacity',seg(S.bars,.75,1));a3.setAttribute('opacity',seg(S.hot,.3,1));a5.setAttribute('opacity',seg(S.hot,.5,1));
+    hl.setAttribute('opacity',S.hrs>0?1:0);hrs.forEach((t,i)=>{t.textContent=S.hrs>0?Math.round(hr[i]*ez(S.hrs))+' h':''})}
+  return {go:scene(S,[[['ax',1,1]],[['bars',1,2.2]],[['hot',1,1.2]],[['hrs',1,1.6]]],draw)}})();
+
+/* ---------- S10: BR-05 chia hóa đơn, BR-15 webhook lặp, 4 cổng DoD ---------- */
+ANIM.s10=(function(){const S={b5:0,b15:0,g:0};
+  const s=document.getElementById('br05Svg');s.innerHTML='';const ppl=[['Sinh viên A',30,600],['Sinh viên B',30,600],['Sinh viên C',15,300]];
+  const bill=E(s,'rect',{x:0,y:24,width:660,height:44,fill:C.ink});const billT=E(s,'text',{x:16,y:53,'font-size':18,'font-weight':700,style:'fill:#fff'},'1.500.000 đ');
+  const eq=E(s,'text',{x:660,y:14,'text-anchor':'end','font-size':15,class:'m'},'30 + 30 + 15 = 75 ngày-người · 20.000 đ mỗi ngày-người');
+  let x0=0;const parts=ppl.map(([n,d,v],i)=>{const w=660*d/75,g=E(s,'g',{});const r=E(g,'rect',{x:0,y:0,width:w-6,height:74,fill:i===2?C.okS:C.soft});
+    E(g,'text',{x:12,y:28,'font-size':16,'font-weight':600},n);E(g,'text',{x:12,y:52,'font-size':15,class:'m'},d+' ngày');
+    const t=E(g,'text',{x:12,y:122,'font-size':28,'font-weight':700,'font-family':'Lora'},'');const o={g,t,x:x0,v};x0+=w;return o});
+  const note=E(s,'text',{x:0,y:296,'font-size':15.5,class:'m'},'Ngày đến tính, ngày rời không tính (SRS BR-05). Số liệu là ví dụ.');
+  const b=document.getElementById('br15Svg');b.innerHTML='';arrowDef(b,'ah6',C.ink);
+  E(b,'text',{x:0,y:28,'font-size':16,'font-weight':700},'Ngân hàng');E(b,'text',{x:470,y:28,'font-size':16,'font-weight':700},'Hệ thống KTX');
+  E(b,'line',{x1:40,x2:40,y1:40,y2:230,stroke:C.line,'stroke-width':2});E(b,'line',{x1:520,x2:520,y1:40,y2:230,stroke:C.line,'stroke-width':2});
+  const l1=E(b,'g',{});E(l1,'path',{d:'M40 80 L512 80',stroke:C.ink,'stroke-width':2,'marker-end':'url(#ah6)'});E(l1,'text',{x:60,y:70,'font-size':15},'webhook · mã VQR_88219 · 600.000 đ');
+  const l2=E(b,'g',{});E(l2,'path',{d:'M40 170 L512 170',stroke:C.ink,'stroke-width':2,'stroke-dasharray':'6 5','marker-end':'url(#ah6)'});E(l2,'text',{x:60,y:160,'font-size':15},'gửi lại · cùng mã VQR_88219');
+  const pk1=E(b,'circle',{r:9,fill:C.ink}),pk2=E(b,'circle',{r:9,fill:C.risk});
+  const st1=E(b,'g',{});E(st1,'rect',{x:528,y:62,width:150,height:38,fill:C.okS});E(st1,'text',{x:540,y:86,'font-size':15,'font-weight':700,class:'g'},'ghi thu');
+  const st2=E(b,'g',{});E(st2,'rect',{x:528,y:152,width:150,height:38,fill:C.bg,stroke:C.risk,'stroke-width':1.5});E(st2,'text',{x:540,y:176,'font-size':15,'font-weight':700,class:'r'},'mã đã có: bỏ qua');
+  const bal=E(b,'text',{x:528,y:226,'font-size':17,'font-weight':700},'');
+  const fin=E(b,'g',{});E(fin,'text',{x:60,y:270,'font-size':16,'font-weight':600},'Số dư chỉ cộng một lần: 600.000 đ, không phải 1.200.000 đ.');E(fin,'text',{x:60,y:296,'font-size':15,class:'m'},'Mã giao dịch là ví dụ minh họa.');
+  const gates=[['1 · Mã nguồn','Code được review qua pull request, API theo chuẩn OpenAPI'],['2 · Kiểm thử','Chạy đủ test case FR và NFR liên quan, hồi quy trước khi ghép'],['3 · Nghiệp vụ','Đúng các quy tắc BR liên quan, như BR-05 và BR-15'],['4 · Bàn giao','Script CSDL, tài liệu, Test Report đi kèm Increment']];
+  const gw=document.getElementById('gates');gw.innerHTML='';const gEls=gates.map(([a,t],i)=>{const d=document.createElement('div');d.style.cssText=`padding:14px 18px;${i<3?'border-right:1px solid '+C.line:''};position:relative`;
+    const h=document.createElement('div');h.style.cssText='font:700 19px var(--serif);display:inline-block';h.textContent=a;const p=document.createElement('div');p.style.cssText=`font-size:15.5px;color:${C.mute};margin-top:6px;line-height:1.4`;p.textContent=t;
+    const ok=document.createElement('span');ok.className='tag ok';ok.textContent='đạt';ok.style.cssText='position:absolute;right:14px;top:14px';d.append(h,p,ok);gw.appendChild(d);return {d,ok}});
+  const vn=n=>Math.round(n).toLocaleString('vi-VN');
+  function draw(){const k=ez(seg(S.b5,0,.45));bill.setAttribute('opacity',1-.85*k);eq.setAttribute('opacity',seg(S.b5,.35,.6));note.setAttribute('opacity',seg(S.b5,.8,1));
+    parts.forEach((p,i)=>{p.g.setAttribute('transform',`translate(${p.x+i*6*k} ${24+k*96})`);p.g.setAttribute('opacity',k>0?.35+.65*k:0);p.t.textContent=k>0?Math.round(p.v*ez(seg(S.b5,.5,.95)))+'k':''});
+    const a=ez(seg(S.b15,0,.3));pk1.setAttribute('cx',40+472*a);pk1.setAttribute('cy',80);pk1.setAttribute('opacity',S.b15>0&&a<1?1:0);st1.setAttribute('opacity',seg(S.b15,.3,.36));
+    const c=ez(seg(S.b15,.42,.68)),r=ez(seg(S.b15,.72,.9));pk2.setAttribute('cx',40+472*c-300*r);pk2.setAttribute('cy',170);pk2.setAttribute('opacity',S.b15>.42&&r<1?1-r:0);st2.setAttribute('opacity',seg(S.b15,.68,.74));
+    bal.textContent=S.b15>0?'Số dư: '+vn(S.b15>=.33?600000:0)+' đ':'';fin.setAttribute('opacity',seg(S.b15,.88,1));
+    gEls.forEach((o,i)=>{const q=ez(seg(S.g,i,i+.6));o.d.style.opacity=.25+.75*q;o.ok.style.opacity=seg(S.g,i+.4,i+.8)})}
+  return {go:scene(S,[[],[['b5',1,3.2]],[['b15',1,4.2]],[['g',4,2.6]],[]],draw)}})();
+
+/* ---------- S11: chi phí xếp chồng, đường cong S, UCP so với BAC ---------- */
+ANIM.s11=(function(){const S={c:0,s:0,u:0};
+  const s=document.getElementById('costSvg');s.innerHTML='';const parts=[['Nhân công','2.400 giờ',228.21],['Trực tiếp khác','VPS, test, đào tạo',7.5],['Chi phí chung','65%',153.21],['Thu nhập chịu thuế','6%',23.33]];
+  const Y=v=>330-v*.7,run=E(s,'text',{x:0,y:20,'font-size':17,'font-weight':700},'');
+  E(s,'line',{x1:0,x2:700,y1:330,y2:330,stroke:C.ink,'stroke-width':2});
+  let acc=0;const P=parts.map(([n,sub,v],i)=>{const base=acc;acc+=v;const r=E(s,'rect',{x:i*140,width:112,fill:i?C.soft:C.ink,stroke:i?C.ink:'none','stroke-width':1});
+    const t=E(s,'text',{x:i*140+56,'text-anchor':'middle','font-size':17,'font-weight':700},v.toString().replace('.',','));E(s,'text',{x:i*140,y:352,'font-size':15,'font-weight':600},n);E(s,'text',{x:i*140,y:372,'font-size':15,class:'m'},sub);return {r,t,base,v}});
+  const lnk=P.map((p,i)=>E(s,'line',{x1:i*140+112,x2:i<3?(i+1)*140:574,y1:Y(p.base+p.v),y2:Y(p.base+p.v),stroke:C.mute,'stroke-dasharray':'3 3'}));
+  const bac=E(s,'rect',{x:574,width:112,fill:C.ok}),bacT=E(s,'text',{x:630,'text-anchor':'middle','font-size':20,'font-weight':700,class:'g'},'412,25');
+  E(s,'text',{x:574,y:352,'font-size':15.5,'font-weight':700},'BAC (triệu đ)');E(s,'text',{x:574,y:372,'font-size':15,class:'m'},'file WBS');
+  E(s,'text',{x:0,y:400,'font-size':16,class:'m'},'Nhân công = 2.400 giờ × 95.085,90 đ mỗi giờ (NĐ 73/2024)');
+  const c=document.getElementById('sCurveSvg');c.innerHTML='';const cum=[0,69.15,135.67,203.94,270.46,339.61,412.25],lab=['69,1','135,7','203,9','270,5','339,6','412,25'],X=i=>60+i*100,YY=v=>320-v*.7;
+  E(c,'line',{x1:60,x2:660,y1:320,y2:320,stroke:C.ink,'stroke-width':2});E(c,'text',{x:0,y:20,'font-size':15,class:'m'},'Chi phí lũy kế theo Sprint (triệu đ)');
+  const curve=E(c,'path',{d:cum.map((v,i)=>(i?'L':'M')+X(i)+' '+YY(v)).join(' '),fill:'none',stroke:C.ok,'stroke-width':2.5}),cl2=curve.getTotalLength();curve.setAttribute('stroke-dasharray',cl2);
+  const nodes=cum.slice(1).map((v,i)=>{const g=E(c,'g',{});E(g,'circle',{cx:X(i+1),cy:YY(v),r:6,fill:C.ok});E(g,'text',{x:X(i+1)-10,y:YY(v)-14,'text-anchor':'end','font-size':15,'font-weight':700},lab[i]);E(c,'text',{x:X(i+1),y:344,'text-anchor':'middle','font-size':15,class:'m'},'S'+(i+1));return g});
+  const head=E(c,'circle',{r:9,fill:C.risk});
+  const u=document.getElementById('ucpSvg');u.innerHTML='';const sc=1180/412.25;
+  E(u,'text',{x:0,y:40,'font-size':16,'font-weight':700},'UCP (file dự toán)');const ub=E(u,'rect',{x:180,y:18,height:34,fill:C.soft,stroke:C.ink});const ut=E(u,'text',{x:180+399.15*sc-12,y:42,'text-anchor':'end','font-size':17,'font-weight':700},'399,15 triệu · 1.714,3 giờ × 1,4 = 2.400 giờ');
+  E(u,'text',{x:0,y:96,'font-size':16,'font-weight':700},'BAC (file WBS)');const bb=E(u,'rect',{x:180,y:74,height:34,fill:C.ok});const bt=E(u,'text',{x:180+412.25*sc-12,y:98,'text-anchor':'end','font-size':17,'font-weight':700,style:'fill:#fff'},'');
+  const ex=E(u,'text',{x:180,y:150,'font-size':16,class:'m'},'Chênh 13,1 triệu chính là 7,5 triệu chi phí trực tiếp khác × 1,65 × 1,06. Hai cách tính độc lập khớp nhau; nhóm dùng BAC để kiểm soát chi phí.');
+  function draw(){let tot=0;P.forEach((p,i)=>{const k=ez(seg(S.c,i*.19,i*.19+.25)),h=p.v*.7*k;p.r.setAttribute('y',Y(p.base)-h);p.r.setAttribute('height',h);p.t.setAttribute('y',Y(p.base+p.v*k)-10);p.t.setAttribute('opacity',k);tot+=p.v*k});
+    lnk.forEach((l,i)=>l.setAttribute('opacity',seg(S.c,i*.19+.25,i*.19+.3)));const kb=ez(seg(S.c,.8,1)),hb=412.25*.7*kb;bac.setAttribute('y',330-hb);bac.setAttribute('height',hb);bacT.setAttribute('y',330-hb-10);bacT.setAttribute('opacity',kb);
+    run.textContent=S.c>0?'Cộng dồn: '+tot.toFixed(2).replace('.',',')+' triệu':'';
+    curve.setAttribute('stroke-dashoffset',cl2*(1-S.s));const p=curve.getPointAtLength(cl2*S.s);head.setAttribute('cx',p.x);head.setAttribute('cy',p.y);head.setAttribute('opacity',S.s>0&&S.s<1?1:0);
+    nodes.forEach((g,i)=>g.setAttribute('opacity',p.x>=X(i+1)-1||S.s>=1?1:0));
+    const k1=ez(seg(S.u,0,.4)),k2=ez(seg(S.u,.35,.7));ub.setAttribute('width',399.15*sc*k1);ut.setAttribute('opacity',seg(S.u,.3,.45));bb.setAttribute('width',412.25*sc*k2);
+    bt.textContent=S.u>.35?'412,25 triệu = '+(103.3*ez(seg(S.u,.55,.95))).toFixed(1).replace('.',',')+'% UCP · 2.400 giờ của 5 người':'';ex.setAttribute('opacity',seg(S.u,.85,1))}
+  return {go:scene(S,[[],[['c',1,3.4]],[['s',1,2.8]],[['u',1,3.2]]],draw)}})();
+
+/* ---------- S3: giới thiệu Scrum bằng sơ đồ một vòng, đứng yên; gắn 4 chốt lên đúng chỗ ---------- */
+ANIM.s3=(function(){const s=document.getElementById('flowSvg');const F=flowDiagram(s,5);const S={b:0,c:0};
+  F.sprT.textContent='Sprint';F.dayT.textContent='2 tuần, 10 ngày';
+  const CH=[[130,96,[F.nPB]],[480,126,[F.nPL,F.nSB]],[802,158,[F.nIN,F.nRV]],[610,296,[F.nRT]]];
+  const chot=CH.map(([x,y],i)=>{const g=E(s,'g',{});E(g,'circle',{cx:x,cy:y,r:15,fill:C.ok,stroke:C.bg,'stroke-width':3});E(g,'text',{x,y:y+5.5,'text-anchor':'middle','font-size':16,'font-weight':700,style:'fill:#fff'},i+1);return g});
+  function draw(){s.style.opacity=ez(S.b);F.lap(1,true);F.showFb(1);
+    chot.forEach((g,i)=>{g.setAttribute('opacity',ez(seg(S.c,i,i+.6)));if(S.c>i)CH[i][2].forEach(n=>{n.setAttribute('stroke',C.ok);if(Math.ceil(S.c)===i+1)n.setAttribute('fill',C.okS)})})}
+  return {go:scene(S,[[],[['b',1,.8]],[['c',1,.6]],[['c',2,.6]],[['c',3,.6]],[['c',4,.6]]],draw)}})();
+
+/* ---------- vòng 4 chốt ở góc trên phải, slide nào đang ở chốt nào ---------- */
+document.querySelectorAll('.slide[data-chot]').forEach(sl=>{const c=sl.dataset.chot,all=c==='all',s=E(null,'svg',{class:'chotRing',viewBox:'0 0 140 140',role:'img','aria-label':all?'Cả 4 chốt':c==='0'?'4 chốt của Phần 2':'Đang ở chốt '+c});
+  E(s,'circle',{cx:70,cy:70,r:50,fill:'none',stroke:C.line,'stroke-width':3});
+  [[70,20],[120,70],[70,120],[20,70]].forEach(([x,y],i)=>{const on=all||+c===i+1;E(s,'circle',{cx:x,cy:y,r:15,fill:on?C.ok:C.bg,stroke:on?C.ok:C.mute,'stroke-width':1.5});E(s,'text',{x,y:y+5.5,'text-anchor':'middle','font-size':15,'font-weight':700,style:'fill:'+(on?'#fff':C.mute)},i+1)});
+  E(s,'text',{x:70,y:75,'text-anchor':'middle','font-size':15,'font-weight':700,class:all||c!=='0'?'g':'m'},all?'cả 4':c==='0'?'4 chốt':'chốt '+c);sl.appendChild(s)});
+
+/* ---------- điều khiển slide ---------- */
+const S=[...document.querySelectorAll('.slide')],NOTES=JSON.parse(document.getElementById('notesData').textContent);
+const hooks={},scenes={};for(const id in ANIM){hooks[id]=ANIM[id].go;if(ANIM[id].start)scenes[id]=ANIM[id]}
+let cur=0,step=0;
+function render(fwd){S.forEach((s,i)=>s.classList.toggle('active',i===cur));const sl=S[cur];
+  sl.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s<=step));
+  for(const k in scenes){k===sl.id?scenes[k].start():scenes[k].stop()}
+  hooks[sl.id]&&hooks[sl.id](step,fwd);
+  document.getElementById('pos').textContent=(cur+1)+' / '+S.length+'  ·  bước '+step+'/'+(+sl.dataset.steps);
+  document.getElementById('bar').style.width=((cur+1)/S.length*100)+'%';notes();try{localStorage.setItem('v3pos',cur+'.'+step)}catch(e){}}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches; /* giảm chuyển động: nhảy thẳng tới trạng thái cuối của bước */
+function next(){if(step<+S[cur].dataset.steps)step++;else if(cur<S.length-1){cur++;step=0}else return;render(!RM)}
+function prev(){if(step>0)step--;else if(cur>0){cur--;step=+S[cur].dataset.steps}else return;render(false)}
+function notes(){const n=NOTES[cur],el=document.getElementById('notes');
+  el.innerHTML=`<div class="top"><span>Slide ${cur+1} · ${n.t}</span><span>${S[cur].querySelector('h1').textContent}</span></div>
+  <h4>Ý chính cần nhớ</h4><div>${n.y}</div><h4>Lời nói theo từng bước</h4><ol start="0">${n.s.map((x,i)=>`<li class="${i===step?'cur':''}">${x}</li>`).join('')}</ol>
+  ${n.n?`<h4>Câu chuyển slide</h4><div>${n.n}</div>`:''}<h4>Hiểu sâu, dùng khi bị hỏi</h4><div>${n.d}</div>`}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900),st=document.getElementById('stage');st.style.transform=`scale(${s}) translate(-50%,-50%)`;st.style.transformOrigin='0 0';st.style.left='50%';st.style.top='50%';st.style.transform=`translate(-50%,-50%) scale(${s})`;st.style.transformOrigin='50% 50%'}
+addEventListener('resize',fit);fit();
+/* đồng hồ 25 phút */
+let left=1500,running=false;setInterval(()=>{if(!running)return;left=Math.max(0,left-1);const c=document.getElementById('clock');c.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');c.className=left<=180?'warn':''},1000);
+addEventListener('keydown',e=>{const k=e.key;
+  if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','Backspace','PageUp'].includes(k)){e.preventDefault();prev()}
+  else if(k==='n'||k==='N')document.getElementById('notes').classList.toggle('show');
+  else if(k==='t'||k==='T')running=!running;
+  else if(k==='r'||k==='R'){left=1500;running=false;document.getElementById('clock').textContent='25:00';document.getElementById('clock').className=''}
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='Home'){cur=0;step=0;render(false)}});
+document.getElementById('stage').addEventListener('click',next);
+/* dùng cho xuất PDF/PPTX: deck.go(slide, bước) đưa về trạng thái cuối của bước đó */
+window.deck={count:S.length,steps:i=>+S[i].dataset.steps,go(i,s){cur=i;step=s;document.body.classList.add('print');render(false);
+  document.querySelectorAll('.draw').forEach(p=>p.style.transition='none');document.querySelectorAll('[data-s],.grow').forEach(p=>p.style.transition='none');
+  const sc=scenes[S[i].id];if(sc)sc.still()}};
+try{const p=(localStorage.getItem('v3pos')||'0.0').split('.');if(location.hash==='#resume'){cur=+p[0]||0;step=+p[1]||0}}catch(e){}
+render(false);
+</script>
+</body>
+</html>
